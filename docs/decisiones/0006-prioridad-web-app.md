@@ -23,6 +23,11 @@ Una misma cuenta cambia entre Modo Cliente y Modo Business. Funciona en computad
 y se puede instalar en la pantalla de inicio (PWA). Conectada a Supabase desde el inicio: cuentas reales y permisos
 validados en el servidor con RLS.
 
+## Referencia
+
+AgendaPro es la referencia, no el modelo: diseño propio con el design system de PidoHora y mejoras
+basadas en lo que reclaman sus usuarios (ver [agendapro-reclamos.md](../agendapro-reclamos.md)).
+
 ## Por qué
 
 - No cambia la arquitectura aprobada: solo adelanta el panel del negocio y deja la app para después.
