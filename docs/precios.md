@@ -25,7 +25,7 @@ se redondea a pesos y el total es la suma de las líneas, para que siempre cuadr
 - Tarifas oficiales de Meta para Chile (utilidad y marketing).
 - Número exacto del uso justo (la web dice solo "uso justo").
 - Proveedor de pagos y su comisión (`PAYMENT_PROCESSOR_FEE`); si el 1 % lleva IVA.
-- Dominio pidohora.cl: no confirmado, la web no lo menciona.
+- Dominio pidohora.cl: es de PidoHora (confirmado 2026-12-01), aún no conectado; se conecta en Etapa 2.
 - Política de privacidad revisada por un abogado.
 
 ## Lo que todavía es solo interfaz

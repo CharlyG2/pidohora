@@ -23,7 +23,7 @@ const FEATURES: [IconName, string, string][] = [
 const STEPS = [
   ['Crea tu cuenta', 'Nombre, rubro y comuna. Toma 3 minutos.'],
   ['Agrega servicios y horario', 'Partimos con servicios típicos de tu rubro para que solo ajustes precios.'],
-  ['Comparte tu link', 'Pon el link de tu página de reservas en Instagram y WhatsApp, y empiezan a llegar reservas.'],
+  ['Comparte tu link', 'pidohora.cl/tu-negocio en Instagram y WhatsApp, y empiezan a llegar reservas.'],
 ];
 
 export default function ForBusiness() {
