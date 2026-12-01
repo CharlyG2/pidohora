@@ -1,6 +1,6 @@
 # 0006. Priorizar la web app (cliente y negocio) y pausar la app móvil
 
-- Estado: Propuesta (respaldo de la app aplicado; el plan espera aprobación de Charles)
+- Estado: Aceptada (aprobada por Charles el 2026-12-01)
 - Fecha: 2026-12-01
 
 ## Contexto
@@ -44,3 +44,26 @@ basadas en lo que reclaman sus usuarios (ver [agendapro-reclamos.md](../agendapr
 - La app móvil queda en pausa (ver [app-movil-en-pausa.md](../app-movil-en-pausa.md)); ADR 0004 se posterga.
 - En iPhone, las notificaciones de una web app solo funcionan si se instala en la pantalla de inicio.
 - Producción en Vercel requiere el plan Pro (US$20/mes) por uso comercial.
+
+## Plan aprobado (2026-12-01)
+
+Web app primero (Next.js + el Supabase actual). La app nativa queda para cuando haya tracción.
+
+1. **Base web:** migrar la web a Next.js reutilizando la base de datos y las reglas de seguridad de Supabase;
+   design system propio desde el inicio (tokens de color, tipografía y componentes base); páginas públicas por
+   negocio que Google pueda encontrar. *Listo cuando* se puede ver la página de un negocio en el navegador y se
+   ve bien en computador y celular.
+2. **Cuentas reales y Modo Cliente:** registro e inicio de sesión; buscar negocio, ver servicios, elegir hora,
+   reservar, cancelar y ver "mis reservas"; confirmación por correo (WhatsApp después, a costo real).
+   *Listo cuando* un cliente real reserva de punta a punta sin ayuda.
+   - **Validación antes de seguir:** probar con 3 a 5 barberías o salones reales durante 2 a 3 semanas; medir
+     cuántos clientes completan la reserva, cuántos abandonan y en qué paso, y si los negocios la siguen usando.
+     Si no reservan, se ajusta antes de construir más.
+3. **Modo Business:** agenda por profesional (vista diaria y semanal, pensada para computador); servicios,
+   horarios, bloqueos y equipo con roles (dueño, profesional); cambiar entre Modo Cliente y Modo Business con la
+   misma cuenta sin cerrar sesión. *Listo cuando* un negocio administra su semana completa solo en PidoHora.
+4. **Instalable en el celular (PWA):** agregar a la pantalla de inicio y notificaciones de recordatorio, sin
+   App Store ni Google Play.
+
+Reglas para todas las etapas: no borrar la app Expo; RLS en cada tabla nueva; nada de funciones extra fuera de
+este plan sin conversarlo antes.

@@ -10,6 +10,6 @@ Estados: **Propuesta** (esperando aprobación), **Aceptada**, **Reemplazada** (p
 | [0003](0003-nextjs-para-la-web.md) | Next.js para la web pública y el panel del negocio | Aceptada |
 | [0004](0004-expo-router.md) | Expo Router para la navegación de la app | Aceptada, postergada (ver 0006) |
 | [0005](0005-alcance-del-mvp.md) | MVP sin pagos ni WhatsApp reales | Propuesta |
-| [0006](0006-prioridad-web-app.md) | Priorizar la web app y pausar la app móvil | Propuesta |
+| [0006](0006-prioridad-web-app.md) | Priorizar la web app y pausar la app móvil | Aceptada |
 
 Para una nueva decisión, copiar [plantilla.md](plantilla.md) con el número siguiente.
