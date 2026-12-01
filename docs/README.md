@@ -26,3 +26,4 @@ npm test            # pruebas (horas libres, formatos, ubicación, contraste de 
 npm run build:web   # compilación de la web
 npm run test:db     # base de datos (requiere PostgreSQL local; Supabase usa la versión 17)
 ```
+- [Precios](precios.md): modelo de cobro y dónde se cambia la tarifa de Meta.

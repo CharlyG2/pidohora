@@ -46,7 +46,7 @@ const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: strin
     free: false,
   },
   { icon: 'card', what: 'Abonos online', detail: 'Cuando tu cliente paga un abono al reservar.', price: `${DEPOSIT_FEE} por abono`, free: false },
-  { icon: 'tag', what: 'Mensualidad', detail: 'No hay plan mensual ni contrato.', price: 'No hay', free: true },
+  { icon: 'tag', what: 'Mensualidad', detail: 'No pagas nada fijo cada mes ni firmas contrato.', price: 'No hay', free: true },
 ];
 
 const FAQ: [string, string][] = [
@@ -57,7 +57,7 @@ const FAQ: [string, string][] = [
   ['¿Cuál es la recarga mínima?', `El paquete de ${formatCount(MIN_PACK.messages)} mensajes (${formatCLP(packReceipt(MIN_PACK).total)} con IVA).`],
   ['¿Desde qué número le llega el WhatsApp a mi cliente?', 'Desde un número de PidoHora que comparten varios negocios. Por eso cada mensaje dice el nombre de tu negocio y trae un enlace para que el cliente te escriba directo a ti.'],
   ['¿La agenda gratis tiene algún límite?', 'Tiene uso justo: un límite alto de uso, pensado para evitar abusos y no para cobrarle a un negocio que trabaja normalmente.'],
-  ['¿Por qué el WhatsApp no es ilimitado?', `Porque cada mensaje le cuesta dinero a PidoHora: Meta cobra por cada uno. Preferimos cobrarte solo lo que envías, con el costo y nuestro ${MARGIN} a la vista, en vez de esconderlo en una mensualidad.`],
+  ['¿Por qué el WhatsApp se cobra por mensaje?', `Porque cada mensaje le cuesta dinero a PidoHora: Meta cobra por cada uno. Preferimos cobrarte solo lo que envías, con el costo y nuestro ${MARGIN} a la vista, en vez de esconderlo en una mensualidad.`],
 ];
 
 function Price({ amount }: { amount: number }) {
@@ -166,7 +166,7 @@ function PanelPreviews() {
           <div className="panel-balance">
             <b>0</b> mensajes de WhatsApp
           </div>
-          <div className="meter empty">
+          <div className="meter">
             <span style={{ width: '0%' }} />
           </div>
           <div className="alert-mock bad">
