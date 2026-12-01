@@ -1,0 +1,379 @@
+'use client';
+
+// Página de precios. Todos los números salen de @pidohora/core/pricing (una sola configuración):
+// si cambia la tarifa de Meta, esta página se actualiza sola.
+
+import Link from 'next/link';
+import { formatCLP } from '@pidohora/core/utils';
+import {
+  MESSAGE_PACKS,
+  META_PRICE_CHANGE_NOTICE_DAYS,
+  MIN_PACK,
+  ONLINE_DEPOSIT_FEE,
+  PIDOHORA_MARGIN,
+  PIDOHORA_MARGIN_ANNUAL,
+  formatCLPDecimal,
+  formatCount,
+  formatPercent,
+  packReceipt,
+  pricePerMessage,
+  receiptFor,
+} from '@pidohora/core/pricing';
+import { ButtonLink } from '../ds';
+import { Icon, type IconName } from '../icons';
+import { href } from '../state';
+
+const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
+const MARGIN = formatPercent(PIDOHORA_MARGIN);
+const MARGIN_ANNUAL = formatPercent(PIDOHORA_MARGIN_ANNUAL);
+const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
+
+// Ejemplo de boleta: barbería de 2 profesionales que envía 300 recordatorios en el mes.
+const EXAMPLE_MESSAGES = 300;
+const EXAMPLE = receiptFor(EXAMPLE_MESSAGES);
+const EXAMPLE_BUSINESS = 'Barbería El Corte';
+
+const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: string; free: boolean }[] = [
+  { icon: 'calendar', what: 'Agenda online', detail: 'Reservas, horarios y equipo.', price: 'Gratis', free: true },
+  { icon: 'store', what: 'Página de reservas de tu negocio', detail: 'Tu link para Instagram y WhatsApp.', price: 'Gratis', free: true },
+  { icon: 'check', what: 'Avisos por correo', detail: 'Confirmación y recordatorio al cliente.', price: 'Gratis', free: true },
+  { icon: 'clock', what: 'Aviso en el calendario del cliente', detail: 'La hora queda en su calendario.', price: 'Gratis', free: true },
+  {
+    icon: 'whatsapp',
+    what: 'Recordatorios automáticos por WhatsApp',
+    detail: `Costo de Meta + ${MARGIN} de PidoHora, con IVA.`,
+    price: `${PER_MESSAGE} por mensaje`,
+    free: false,
+  },
+  { icon: 'card', what: 'Abonos online', detail: 'Cuando tu cliente paga un abono al reservar.', price: `${DEPOSIT_FEE} por abono`, free: false },
+  { icon: 'tag', what: 'Mensualidad', detail: 'No pagas nada fijo cada mes ni firmas contrato.', price: 'No hay', free: true },
+];
+
+const FAQ: [string, string][] = [
+  ['¿Hay mensualidad?', 'No. La agenda, tu página de reservas y los avisos por correo y calendario son gratis. Solo pagas los WhatsApp que se envían y, si cobras abonos online, un ' + DEPOSIT_FEE + ' de cada abono.'],
+  ['¿Los mensajes vencen?', 'No. Los mensajes que compras no vencen. Además puedes activar la recarga automática, que es opcional: cuando te quedan pocos mensajes, se compra de nuevo el paquete que elegiste.'],
+  ['¿Qué pasa si se me acaba el saldo?', 'Tus clientes no se quedan sin aviso: el recordatorio se envía por correo, gratis, hasta que recargues.'],
+  ['¿Y si Meta cambia su precio?', `El costo de cada WhatsApp lo fija Meta (la empresa dueña de WhatsApp). Si cambia, te avisamos con ${META_PRICE_CHANGE_NOTICE_DAYS} días de anticipación y el ${MARGIN} de PidoHora se mantiene a la vista.`],
+  ['¿Cuál es la recarga mínima?', `El paquete de ${formatCount(MIN_PACK.messages)} mensajes (${formatCLP(packReceipt(MIN_PACK).total)} con IVA).`],
+  ['¿Desde qué número le llega el WhatsApp a mi cliente?', 'Desde un número de PidoHora que comparten varios negocios. Por eso cada mensaje dice el nombre de tu negocio y trae un enlace para que el cliente te escriba directo a ti.'],
+  ['¿La agenda gratis tiene algún límite?', 'Tiene uso justo: un límite alto de uso, pensado para evitar abusos y no para cobrarle a un negocio que trabaja normalmente.'],
+  ['¿Por qué el WhatsApp se cobra por mensaje?', `Porque cada mensaje le cuesta dinero a PidoHora: Meta cobra por cada uno. Preferimos cobrarte solo lo que envías, con el costo y nuestro ${MARGIN} a la vista, en vez de esconderlo en una mensualidad.`],
+];
+
+function Price({ amount }: { amount: number }) {
+  return <>{formatCLP(amount)}</>;
+}
+
+/** Mensaje de WhatsApp de ejemplo, tal como lo recibe el cliente. */
+function WhatsAppPreview() {
+  return (
+    <figure className="wa-phone" aria-label="Ejemplo del recordatorio por WhatsApp que recibe el cliente">
+      <div className="wa-head" aria-hidden="true">
+        <span className="wa-avatar">
+          <Icon name="clock" size={16} strokeWidth={2.6} />
+        </span>
+        <span>
+          <b>PidoHora</b>
+          <span className="small">Recordatorios de reservas</span>
+        </span>
+      </div>
+      <div className="wa-chat">
+        <div className="wa-bubble">
+          <p>
+            <b>{EXAMPLE_BUSINESS}</b>
+          </p>
+          <p>Hola Felipe 👋 Te recordamos tu hora de mañana:</p>
+          <p>
+            📅 Martes 3, a las 10:00
+            <br />
+            ✂️ Corte de pelo con Matías
+          </p>
+          <p>Si necesitas cambiar algo, escríbele directo a tu barbería:</p>
+          <span className="wa-link">
+            <Icon name="whatsapp" size={16} /> Escríbele a tu barbería
+          </span>
+          <p className="wa-foot">Enviado por PidoHora a nombre de {EXAMPLE_BUSINESS}.</p>
+          <span className="wa-time">18:02</span>
+        </div>
+      </div>
+      <figcaption className="small">Ejemplo. Sale desde un número compartido de PidoHora, con el nombre de tu negocio.</figcaption>
+    </figure>
+  );
+}
+
+/** Desglose de una boleta (costo de Meta, PidoHora e IVA). */
+function ReceiptLines({ messages }: { messages: number }) {
+  const r = receiptFor(messages);
+  return (
+    <dl className="receipt">
+      <div>
+        <dt>Costo de Meta ({formatCount(messages)} mensajes)</dt>
+        <dd>
+          <Price amount={r.meta} />
+        </dd>
+      </div>
+      <div>
+        <dt>PidoHora ({formatPercent(r.margin)})</dt>
+        <dd>
+          <Price amount={r.pidohora} />
+        </dd>
+      </div>
+      <div>
+        <dt>IVA (19 %)</dt>
+        <dd>
+          <Price amount={r.iva} />
+        </dd>
+      </div>
+      <div className="receipt-total">
+        <dt>Total</dt>
+        <dd>
+          <Price amount={r.total} />
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/** Pantallas del panel de negocio (solo vista previa, sin funcionar). */
+function PanelPreviews() {
+  const low = 18;
+  return (
+    <div className="panel-previews">
+      <article className="panel-mock card">
+        <p className="eyebrow">Saldo bajo</p>
+        {/* Vista previa: los botones de estas pantallas no hacen nada todavía, por eso no son botones reales. */}
+        <div className="panel-mock-body" aria-hidden="true">
+          <div className="panel-balance">
+            <b>{low}</b> mensajes de WhatsApp
+          </div>
+          <div className="meter">
+            <span style={{ width: '6%' }} />
+          </div>
+          <div className="alert-mock warn">
+            <Icon name="alert" size={18} /> Te quedan pocos mensajes. Cuando se acaben, los recordatorios se enviarán por correo.
+          </div>
+          <div className="mock-row">
+            <span>Recarga automática</span>
+            <span className="mock-switch">Apagada</span>
+          </div>
+          <span className="btn full mock-btn">Recargar</span>
+        </div>
+      </article>
+
+      <article className="panel-mock card">
+        <p className="eyebrow">Saldo agotado</p>
+        <div className="panel-mock-body" aria-hidden="true">
+          <div className="panel-balance">
+            <b>0</b> mensajes de WhatsApp
+          </div>
+          <div className="meter">
+            <span style={{ width: '0%' }} />
+          </div>
+          <div className="alert-mock bad">
+            <Icon name="alert" size={18} /> Se acabó tu saldo. Tus clientes siguen recibiendo el recordatorio por correo, gratis.
+          </div>
+          <span className="btn full mock-btn">Recargar desde {formatCLP(packReceipt(MIN_PACK).total)}</span>
+        </div>
+      </article>
+
+      <article className="panel-mock card">
+        <p className="eyebrow">Boleta del mes</p>
+        <div className="panel-mock-body" aria-hidden="true">
+          <div className="mock-row">
+            <b>Noviembre</b>
+            <span className="badge ok">Pagada</span>
+          </div>
+          <ReceiptLines messages={EXAMPLE_MESSAGES} />
+          <span className="btn white full mock-btn">Descargar boleta</span>
+        </div>
+      </article>
+
+      <article className="panel-mock card">
+        <p className="eyebrow">Recargar</p>
+        <div className="panel-mock-body" aria-hidden="true">
+          <ul className="mock-packs">
+            {MESSAGE_PACKS.slice(0, 4).map((p) => {
+              const r = packReceipt(p);
+              return (
+                <li key={p.id} className={p.recommended ? 'on' : undefined}>
+                  <span className="mock-radio" />
+                  <span>
+                    <b>{formatCount(p.messages)} mensajes</b>
+                    <span className="muted small"> · {formatCLPDecimal(r.perMessage)} c/u</span>
+                  </span>
+                  <b>
+                    <Price amount={r.total} />
+                  </b>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mock-row">
+            <span>Recargar solo cuando queden pocos</span>
+            <span className="mock-switch">Opcional</span>
+          </div>
+          <span className="btn full mock-btn">
+            Pagar <Price amount={EXAMPLE.total} />
+          </span>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+export default function Pricing() {
+  return (
+    <>
+      <section className="hero pro-hero">
+        <div className="container pro-hero-in">
+          <div>
+            <p className="hero-kicker">
+              <Icon name="tag" size={16} /> Precios
+            </p>
+            <h1 className="hero-title">
+              La agenda es gratis. <span>Pagas solo los WhatsApp que se envían.</span>
+            </h1>
+            <p className="hero-sub">
+              Sin mensualidad. Cada recordatorio por WhatsApp cuesta unos {PER_MESSAGE} con IVA: lo que cobra Meta más un {MARGIN} de PidoHora, siempre a la vista.
+            </p>
+            <div className="row">
+              <Link className="btn mint" href={href({ name: 'soon', what: 'negocios' })}>
+                Empieza gratis
+              </Link>
+              <a className="btn ghost-light" href="#paquetes">
+                Ver paquetes
+              </a>
+            </div>
+            <p className="hero-note">Sin mensualidad ni contrato.</p>
+          </div>
+          <WhatsAppPreview />
+        </div>
+      </section>
+
+      <div className="container">
+        <p className="note pricing-note">
+          Precios de referencia: estamos confirmando la tarifa oficial de Meta para Chile. Si cambia, estos valores se ajustan y te avisamos antes.
+        </p>
+
+        <section className="section" aria-labelledby="gratis">
+          <h2 id="gratis" className="h1 center">
+            Qué es gratis y qué se paga
+          </h2>
+          <div className="card free-table-wrap">
+            <table className="free-table">
+              <caption className="sr-only">Qué es gratis y qué se paga en PidoHora</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Qué incluye</th>
+                  <th scope="col">Precio</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FREE_VS_PAID.map((row) => (
+                  <tr key={row.what}>
+                    <th scope="row">
+                      <span className="free-ico" aria-hidden="true">
+                        <Icon name={row.icon} size={18} />
+                      </span>
+                      <span>
+                        <b>{row.what}</b>
+                        <span className="muted small">{row.detail}</span>
+                      </span>
+                    </th>
+                    <td>
+                      <span className={'badge ' + (row.free ? 'ok' : 'info')}>{row.price}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="section" id="paquetes" aria-labelledby="paquetes-t">
+          <h2 id="paquetes-t" className="h1 center">
+            Paquetes de WhatsApp
+          </h2>
+          <p className="muted center">
+            Compras mensajes por adelantado y no vencen. La recarga mínima es el paquete de {formatCount(MIN_PACK.messages)}. Todos los precios incluyen IVA.
+          </p>
+          <ul className="packs">
+            {MESSAGE_PACKS.map((p) => {
+              const r = packReceipt(p);
+              return (
+                <li key={p.id} className={'pack card' + (p.recommended ? ' featured' : '')}>
+                  {p.recommended && <span className="badge promo">Recomendado</span>}
+                  {p.annual && <span className="badge new">Anual · PidoHora {MARGIN_ANNUAL}</span>}
+                  <h3 className="h3">{formatCount(p.messages)} mensajes</h3>
+                  <p className="pack-price">
+                    <Price amount={r.total} />
+                  </p>
+                  <p className="pack-per">
+                    <b>{formatCLPDecimal(r.perMessage)}</b> por mensaje
+                  </p>
+                  <p className="muted small">
+                    {p.annual ? `Para todo el año. PidoHora cobra ${MARGIN_ANNUAL} en vez de ${MARGIN}.` : p.id === MIN_PACK.id ? 'Recarga mínima.' : `Costo de Meta + ${MARGIN}.`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="section" aria-labelledby="boleta">
+          <h2 id="boleta" className="h1 center">
+            Así se ve una boleta
+          </h2>
+          <div className="receipt-card card">
+            <div>
+              <p className="eyebrow">Ejemplo</p>
+              <h3 className="h3">Barbería de 2 profesionales</h3>
+              <p className="muted">
+                Envió {formatCount(EXAMPLE_MESSAGES)} recordatorios por WhatsApp en el mes. La agenda, su página de reservas y los correos no se cobran.
+              </p>
+            </div>
+            <ReceiptLines messages={EXAMPLE_MESSAGES} />
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="panel">
+          <h2 id="panel" className="h1 center">
+            Tu saldo, siempre a la vista
+          </h2>
+          <p className="muted center">Vista previa del panel de tu negocio. Todavía no está disponible.</p>
+          <PanelPreviews />
+        </section>
+
+        <section className="section" aria-labelledby="faq">
+          <h2 id="faq" className="h1 center">
+            Preguntas frecuentes
+          </h2>
+          <div className="faq">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="card">
+                <summary>
+                  {q}
+                  <Icon name="down" size={18} />
+                </summary>
+                <p className="muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="promo-band">
+          <div className="promo-band-text">
+            <h2 className="h1">Empieza con la agenda gratis</h2>
+            <p>Sin mensualidad. Activas el WhatsApp cuando quieras, desde {formatCount(MIN_PACK.messages)} mensajes.</p>
+            <div className="row">
+              <ButtonLink href={href({ name: 'soon', what: 'negocios' })}>Crear mi cuenta de negocio</ButtonLink>
+              <Link className="btn ghost-light" href={href({ name: 'pro' })}>
+                Cómo funciona
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

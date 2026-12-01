@@ -3,15 +3,21 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { href } from '../state';
+import { ButtonLink } from '../ds';
 import { Icon, type IconName } from '../icons';
+import { formatCLP } from '@pidohora/core/utils';
+import { MIN_PACK, ONLINE_DEPOSIT_FEE, PIDOHORA_MARGIN, formatCLPDecimal, formatPercent, packReceipt, pricePerMessage } from '@pidohora/core/pricing';
+
+const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
+const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
 
 const FEATURES: [IconName, string, string][] = [
   ['calendar', 'Agenda online 24/7', 'Tus clientes ven tus horas libres y reservan solos, de día o de noche.'],
-  ['whatsapp', 'Recordatorios por WhatsApp', 'Avisamos 24 horas antes y bajan las inasistencias. Sin límite de mensajes.'],
-  ['card', 'Cobra al reservar', 'Con Webpay el pago llega a tu cuenta. También puedes cobrar en el local.'],
+  ['whatsapp', 'Recordatorios por WhatsApp', `Avisamos 24 horas antes y bajan las inasistencias. Pagas solo los que se envían: unos ${PER_MESSAGE} cada uno.`],
+  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta, con un ${DEPOSIT_FEE} visible por abono. También puedes cobrar en el local.`],
   ['pin', 'Clientes que están cerca', 'Apareces en "Cerca de ti" para quienes viven o están en tu zona.'],
   ['users', 'Todo tu equipo', 'Cada profesional con su color y su horario. Vista por día, semana o mes.'],
-  ['tag', 'Promociones', 'Publica ofertas en PidoHora y envía campañas por WhatsApp a tus clientes.'],
+  ['tag', 'Promociones', 'Publica ofertas en PidoHora para atraer clientes nuevos.'],
 ];
 
 const STEPS = [
@@ -38,13 +44,13 @@ export default function ForBusiness() {
             <p className="hero-sub">Reservas online, recordatorios por WhatsApp y pagos en un solo lugar. Para barberías, salones, centros de salud, spa y cualquier negocio con horas.</p>
             <div className="row">
               <Link className="btn mint" href={href({ name: 'soon', what: 'negocios' })}>
-                Empieza gratis 3 meses
+                Empieza gratis
               </Link>
-              <a className="btn ghost-light" href="#planes" onClick={(e) => (e.preventDefault(), document.getElementById('planes')?.scrollIntoView({ behavior: 'smooth' }))}>
+              <Link className="btn ghost-light" href={href({ name: 'pricing' })}>
                 Ver precios
-              </a>
+              </Link>
             </div>
-            <p className="hero-note">Sin tarjeta de crédito. Sin contrato.</p>
+            <p className="hero-note">Sin mensualidad ni contrato.</p>
           </div>
           <div className="pro-mock" aria-hidden="true">
             <div className="pro-mock-head">
@@ -101,40 +107,44 @@ export default function ForBusiness() {
         </section>
 
         <section className="section" id="planes">
-          <h2 className="h1 center">Precios simples</h2>
-          <p className="muted center">Los primeros 3 meses son gratis en cualquier plan.</p>
-          <div className="plans">
-            <div className="plan card featured">
-              <span className="badge info">El más elegido</span>
-              <h3 className="h2">Base</h3>
-              <p className="plan-price">
-                $5.990 <span className="muted">al mes</span>
-              </p>
+          <h2 className="h1 center">La agenda es gratis. Pagas solo los WhatsApp que se envían.</h2>
+          <p className="muted center">Sin mensualidad. Los precios incluyen IVA.</p>
+          <div className="plans three">
+            <div className="plan card">
+              <span className="badge ok">Gratis</span>
+              <h3 className="h2">Agenda</h3>
               <ul>
                 <li><Icon name="check" size={18} /> Agenda online y link para compartir</li>
-                <li><Icon name="check" size={18} /> Recordatorios por WhatsApp ilimitados</li>
-                <li><Icon name="check" size={18} /> Hasta 3 profesionales</li>
-                <li><Icon name="check" size={18} /> Pagos con Webpay (pequeña comisión por pago)</li>
-                <li><Icon name="check" size={18} /> Apareces en PidoHora para clientes cerca</li>
+                <li><Icon name="check" size={18} /> Tu página de reservas</li>
+                <li><Icon name="check" size={18} /> Avisos por correo y al calendario</li>
               </ul>
-              <Link className="btn full" href={href({ name: 'soon', what: 'negocios' })}>
-                Probar gratis
-              </Link>
             </div>
-            <div className="plan card">
-              <h3 className="h2">Promociones</h3>
+            <div className="plan card featured">
+              <span className="badge info">Por uso</span>
+              <h3 className="h2">WhatsApp</h3>
               <p className="plan-price">
-                Adicional <span className="muted">según envíos</span>
+                {PER_MESSAGE} <span className="muted">por mensaje</span>
               </p>
               <ul>
-                <li><Icon name="check" size={18} /> Campañas por WhatsApp a tus clientes</li>
-                <li><Icon name="check" size={18} /> Ofertas destacadas en el inicio</li>
-                <li><Icon name="check" size={18} /> Invita de vuelta a quienes no vienen hace tiempo</li>
+                <li><Icon name="check" size={18} /> Costo de Meta + {formatPercent(PIDOHORA_MARGIN)} de PidoHora, a la vista</li>
+                <li><Icon name="check" size={18} /> Paquetes desde {formatCLP(packReceipt(MIN_PACK).total)} que no vencen</li>
               </ul>
-              <Link className="btn white full" href={href({ name: 'soon', what: 'negocios' })}>
-                Probar gratis
-              </Link>
             </div>
+            <div className="plan card">
+              <span className="badge info">Por abono</span>
+              <h3 className="h2">Abonos online</h3>
+              <p className="plan-price">
+                {DEPOSIT_FEE} <span className="muted">por abono</span>
+              </p>
+              <ul>
+                <li><Icon name="check" size={18} /> Tu cliente paga al reservar</li>
+              </ul>
+            </div>
+          </div>
+          <div className="row center">
+            <ButtonLink href={href({ name: 'pricing' })} icon="tag">
+              Ver precios y paquetes
+            </ButtonLink>
           </div>
         </section>
 

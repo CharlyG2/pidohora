@@ -152,6 +152,7 @@ export type Route =
   | { name: 'book'; id: string; service?: string }
   | { name: 'mine' }
   | { name: 'pro' }
+  | { name: 'pricing' }
   | { name: 'soon'; what: 'negocios' | 'app' };
 
 /** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
@@ -174,6 +175,8 @@ export function href(r: Route): string {
       return '/mis-horas';
     case 'pro':
       return '/negocios';
+    case 'pricing':
+      return '/precios';
     case 'soon':
       return '/pronto/' + r.what;
   }

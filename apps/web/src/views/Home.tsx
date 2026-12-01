@@ -154,7 +154,7 @@ export default function Home() {
           <div className="promo-band-text">
             <p className="eyebrow light">Para negocios</p>
             <h2 className="h1">¿Tienes un negocio? Recibe reservas las 24 horas.</h2>
-            <p>Agenda online, recordatorios por WhatsApp y pagos al reservar. 3 meses gratis, después $5.990 al mes.</p>
+            <p>La agenda y tu página de reservas son gratis, sin mensualidad. Solo pagas los recordatorios por WhatsApp que se envían.</p>
             <div className="row">
               <Link className="btn mint" href={href({ name: 'pro' })}>
                 Conoce PidoHora para negocios
@@ -166,10 +166,10 @@ export default function Home() {
               <Icon name="calendar" /> Agenda por día, semana o mes
             </li>
             <li>
-              <Icon name="whatsapp" /> Recordatorios automáticos
+              <Icon name="whatsapp" /> Recordatorios por WhatsApp, pagas solo lo que envías
             </li>
             <li>
-              <Icon name="card" /> Cobra al reservar con Webpay
+              <Icon name="card" /> Cobra abonos al reservar
             </li>
             <li>
               <Icon name="pin" /> Te encuentran los clientes que están cerca
