@@ -9,9 +9,6 @@ import { Icon } from './icons';
 import { BusinessesProvider, href, hydrateState, useAppState, useGo, usePlace } from './state';
 import { LocationPicker } from './ui';
 
-/** Demo de la app para celular (en pausa desde 2026-12-01, ver docs/app-movil-en-pausa.md). */
-export const APP_URL = 'https://charlyg2.github.io/pidohora/app/';
-
 export function Logo() {
   return (
     <Link className="logo" href={href({ name: 'home' })} aria-label="PidoHora, inicio">
@@ -97,13 +94,11 @@ function Footer({ isDemo }: { isDemo: boolean }) {
           <p className="eyebrow">Para clientes</p>
           <Link href={href({ name: 'search', q: '', cat: '' })}>Buscar lugares</Link>
           <Link href={href({ name: 'mine' })}>Mis horas</Link>
-          <a href={APP_URL}>App para el celular</a>
         </div>
         <div>
           <p className="eyebrow">Para negocios</p>
           <Link href={href({ name: 'pro' })}>Cómo funciona</Link>
           <Link href={href({ name: 'pro' }) + '#planes'}>Planes y precios</Link>
-          <a href={APP_URL}>Entrar a mi agenda</a>
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
