@@ -1,9 +1,12 @@
+'use client';
+
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { categories, categoryOf, type Business } from '@pidohora/core/data';
 import { formatDistance } from '@pidohora/core/location';
 import { formatCLP, norm } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { businesses, go, href, isNear, promos, useDistance, usePlace } from '../state';
+import { href, isNear, useBusinesses, useGo, promos, useDistance, usePlace } from '../state';
 import { BusinessCard, Empty, minPrice, Photo, Rating } from '../ui';
 
 type Sort = 'near' | 'rating' | 'price';
@@ -21,6 +24,8 @@ function openToday(b: Business) {
 
 export default function SearchPage({ q: initialQ, cat: initialCat }: { q: string; cat: string }) {
   const { place } = usePlace();
+  const businesses = useBusinesses();
+  const go = useGo();
   const distance = useDistance();
   const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState(initialCat);
@@ -128,21 +133,21 @@ export default function SearchPage({ q: initialQ, cat: initialCat }: { q: string
               title="No encontramos lugares"
               text={initialQ ? `No hay resultados para “${initialQ}” con estos filtros. Prueba con otra palabra o quita filtros.` : 'Prueba quitando algunos filtros.'}
               action={
-                <a className="btn sec" href={href({ name: 'search', q: '', cat: '' })} onClick={clear}>
+                <Link className="btn sec" href={href({ name: 'search', q: '', cat: '' })} onClick={clear}>
                   Ver todos los lugares
-                </a>
+                </Link>
               }
             />
           )}
           {results.map(({ b, km }) => (
             <article key={b.id} className="result card">
-              <a href={href({ name: 'business', id: b.id })} className="result-photo-link" tabIndex={-1} aria-hidden="true">
+              <Link href={href({ name: 'business', id: b.id })} className="result-photo-link" tabIndex={-1} aria-hidden="true">
                 <Photo b={b} className="result-photo" />
-              </a>
+              </Link>
               <div className="result-body">
                 <p className="bcard-cat">{categoryOf(b.category).label}</p>
                 <h2 className="h3">
-                  <a href={href({ name: 'business', id: b.id })}>{b.name}</a>
+                  <Link href={href({ name: 'business', id: b.id })}>{b.name}</Link>
                 </h2>
                 <div className="bcard-meta">
                   <Rating b={b} />
@@ -163,16 +168,16 @@ export default function SearchPage({ q: initialQ, cat: initialCat }: { q: string
                       <span>{s.name}</span>
                       <span className="muted small">{s.durationMin} min</span>
                       <b>{formatCLP(s.price)}</b>
-                      <a className="btn sm sec" href={href({ name: 'book', id: b.id, service: s.id })}>
+                      <Link className="btn sm sec" href={href({ name: 'book', id: b.id, service: s.id })}>
                         Reservar
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
                 {b.services.length > 3 && (
-                  <a className="link small" href={href({ name: 'business', id: b.id })}>
+                  <Link className="link small" href={href({ name: 'business', id: b.id })}>
                     Ver los {b.services.length} servicios
-                  </a>
+                  </Link>
                 )}
               </div>
             </article>

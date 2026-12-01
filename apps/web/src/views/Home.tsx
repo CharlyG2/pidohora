@@ -1,16 +1,19 @@
+'use client';
+
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { categories } from '@pidohora/core/data';
 import { softTints } from '@pidohora/tokens';
-import { APP_URL, LocationButton } from '../App';
+import { APP_URL, LocationButton } from '../shell';
 import { categoryIcon, Icon } from '../icons';
-import { businesses, go, href, isNear, promos, useDistance, usePlace } from '../state';
+import { href, useBusinesses, useGo, isNear, promos, useDistance, usePlace } from '../state';
 import { BusinessCard, Photo, Rail, Section } from '../ui';
 
 const POPULAR = ['Corte de pelo', 'Manicure', 'Masaje', 'Limpieza facial', 'Kinesiología', 'Baño de mascota'];
-const TINTS = softTints;
-const INKS = ['#3F2FD9', '#0B7A61', '#8A5A00', '#B4362C', '#1D5FBF'];
 
 export default function Home() {
+  const businesses = useBusinesses();
+  const go = useGo();
   const { place, chosen } = usePlace();
   const distance = useDistance();
   const [q, setQ] = useState('');
@@ -56,9 +59,9 @@ export default function Home() {
           <div className="hero-popular">
             <span>Lo más buscado:</span>
             {POPULAR.map((p) => (
-              <a key={p} className="chip light" href={href({ name: 'search', q: p, cat: '' })}>
+              <Link key={p} className="chip light" href={href({ name: 'search', q: p, cat: '' })}>
                 {p}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -68,10 +71,10 @@ export default function Home() {
         <Section title="Categorías">
           <div className="cats">
             {categories.map((c, i) => (
-              <a key={c.id} className="cat" href={href({ name: 'search', q: '', cat: c.id })} style={{ background: TINTS[i % 5], color: INKS[i % 5] }}>
+              <Link key={c.id} className="cat" href={href({ name: 'search', q: '', cat: c.id })} style={{ background: softTints[i % softTints.length].bg, color: softTints[i % softTints.length].ink }}>
                 <Icon name={categoryIcon[c.id] ?? 'store'} size={26} />
                 <span>{c.label}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </Section>
@@ -86,9 +89,9 @@ export default function Home() {
               : 'Elige tu comuna arriba para ver lo que tienes más cerca.'
           }
           action={
-            <a className="link" href={href({ name: 'search', q: '', cat: '' })}>
+            <Link className="link" href={href({ name: 'search', q: '', cat: '' })}>
               Ver todos
-            </a>
+            </Link>
           }
         >
           {nearSorted.length === 0 && <p className="note">Aún no hay lugares a menos de 8 km de {place.label}. Te mostramos los más cercanos.</p>}
@@ -103,7 +106,7 @@ export default function Home() {
           <Section title="Ofertas de la semana" sub="Descuentos que publican los negocios. Se aplican al reservar.">
             <div className="offers">
               {offers.slice(0, 4).map((b) => (
-                <a key={b.id} className="offer" href={href({ name: 'business', id: b.id })}>
+                <Link key={b.id} className="offer" href={href({ name: 'business', id: b.id })}>
                   <Photo b={b} variant={2} className="offer-photo">
                     <span className="offer-off">{promos[b.id].off === 100 ? 'Gratis' : `-${promos[b.id].off}%`}</span>
                   </Photo>
@@ -113,7 +116,7 @@ export default function Home() {
                       {b.name} · {b.comuna}
                     </p>
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           </Section>
@@ -140,9 +143,9 @@ export default function Home() {
         <Section title="Explora por comuna">
           <div className="comuna-chips">
             {comunas.map(([c, n]) => (
-              <a key={c} className="chip" href={href({ name: 'search', q: c, cat: '' })}>
+              <Link key={c} className="chip" href={href({ name: 'search', q: c, cat: '' })}>
                 <Icon name="pin" size={15} /> {c} <span className="muted">{n}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </Section>
@@ -153,9 +156,9 @@ export default function Home() {
             <h2 className="h1">¿Tienes un negocio? Recibe reservas las 24 horas.</h2>
             <p>Agenda online, recordatorios por WhatsApp y pagos al reservar. 3 meses gratis, después $5.990 al mes.</p>
             <div className="row">
-              <a className="btn mint" href={href({ name: 'pro' })}>
+              <Link className="btn mint" href={href({ name: 'pro' })}>
                 Conoce PidoHora para negocios
-              </a>
+              </Link>
             </div>
           </div>
           <ul className="promo-band-list">

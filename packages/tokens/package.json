@@ -2,10 +2,11 @@
   "name": "@pidohora/tokens",
   "version": "0.1.0",
   "private": true,
-  "description": "Tokens de diseño de PidoHora (colores, tipografía, espaciados, radios, sombras). Una sola fuente para la app y la web.",
+  "description": "Tokens de diseño de PidoHora: design system v4 de la web (primitivos y semánticos) y la paleta v3 de la app en pausa.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./app-v3": "./src/app-v3.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
