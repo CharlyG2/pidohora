@@ -13,6 +13,8 @@ import {
   ONLINE_DEPOSIT_FEE,
   PAYMENT_PROCESSOR_FEE,
   depositFees,
+  marketingPricePerMessage,
+  marketingReceiptFor,
   PIDOHORA_MARGIN,
   PIDOHORA_MARGIN_ANNUAL,
   formatCLPDecimal,
@@ -36,6 +38,8 @@ const DEPOSIT_EXAMPLE_TEXT =
   `En un abono de ${formatCLP(EXAMPLE_DEPOSIT_CLP)} pagas ` +
   (DEPOSIT_EXAMPLE.processor == null ? 'la comisión del medio de pago (por confirmar)' : `${formatCLP(DEPOSIT_EXAMPLE.processor)} al medio de pago`) +
   ` y ${formatCLP(DEPOSIT_EXAMPLE.pidohora)} a PidoHora.`;
+const MARKETING_PER_MESSAGE = formatCLP(marketingPricePerMessage());
+const MARKETING_EXAMPLE_CLIENTS = 120;
 const NOTICE = `te avisamos con ${META_PRICE_CHANGE_NOTICE_DAYS} días de anticipación`;
 const ANNUAL_TEXT = (n: number) => `${formatCount(n)} mensajes con ${MARGIN_ANNUAL} en vez de ${MARGIN}; no vencen.`;
 const ANNUAL = MESSAGE_PACKS.find((p) => p.annual);
@@ -52,8 +56,8 @@ const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: strin
   { icon: 'clock', what: 'Aviso en el calendario del cliente', detail: 'La hora queda en su calendario.', price: 'Gratis', free: true },
   {
     icon: 'whatsapp',
-    what: 'Recordatorios automáticos por WhatsApp',
-    detail: `Costo de Meta + ${MARGIN} de PidoHora, con IVA.`,
+    what: 'Recordatorios y avisos de reservas por WhatsApp',
+    detail: `Confirmación, recordatorio y cambio de hora. Costo de Meta + ${MARGIN} de PidoHora, con IVA.`,
     price: `${PER_MESSAGE} por mensaje`,
     free: false,
   },
@@ -65,7 +69,14 @@ const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: strin
     free: false,
   },
   { icon: 'card', what: 'Abonos online: PidoHora', detail: DEPOSIT_EXAMPLE_TEXT, price: `${DEPOSIT_FEE} por abono`, free: false },
-  { icon: 'tag', what: 'Promociones', detail: 'Publica ofertas en PidoHora.', price: 'Gratis', free: true },
+  { icon: 'tag', what: 'Crear promociones y enviarlas por correo', detail: 'Publica ofertas en PidoHora y avísales a tus clientes.', price: 'Gratis', free: true },
+  {
+    icon: 'whatsapp',
+    what: 'Promociones por WhatsApp (opcional)',
+    detail: `Costo de Meta para marketing + ${MARGIN}, con IVA. Se pagan con un saldo de marketing aparte.`,
+    price: `${MARKETING_PER_MESSAGE} por mensaje · por confirmar`,
+    free: false,
+  },
   { icon: 'pin', what: 'Aparecer en "Cerca de ti"', detail: 'Te encuentran clientes de tu zona.', price: 'Gratis', free: true },
   { icon: 'tag', what: 'Mensualidad', detail: 'No pagas nada fijo cada mes ni firmas contrato.', price: 'No hay', free: true },
 ];
@@ -79,7 +90,8 @@ const FAQ: [string, string][] = [
   ['¿Desde qué número le llega el WhatsApp a mi cliente?', 'Desde un número de PidoHora que comparten varios negocios. Por eso cada mensaje dice el nombre de tu negocio y trae un enlace para que el cliente te escriba directo a ti.'],
   ['¿La agenda gratis tiene algún límite?', 'Tiene uso justo: un límite alto, pensado para evitar abusos y no para cobrarle a un negocio que trabaja normalmente. Por ejemplo, una barbería de 2 profesionales que atiende todos los días usa la agenda sin preocuparse. El límite es para usos fuera de lo normal, como cargar reservas falsas de forma automática. El número exacto lo publicaremos aquí cuando esté definido.'],
   ['¿Cuánto cuesta cobrar abonos online?', `Son dos cobros separados: la comisión del medio de pago, que es lo que cobra el procesador y te la pasamos a costo (${PROCESSOR_FEE}), y un ${DEPOSIT_FEE} de PidoHora. ${DEPOSIT_EXAMPLE_TEXT}`],
-  ['¿Promociones y aparecer en "Cerca de ti" tienen costo?', 'No. Publicar ofertas en PidoHora y aparecer para los clientes de tu zona es gratis.'],
+  ['¿Promociones y aparecer en "Cerca de ti" tienen costo?', `Aparecer en "Cerca de ti" es gratis. Crear promociones y enviarlas por correo también. Solo si las envías por WhatsApp se cobran aparte, unos ${MARKETING_PER_MESSAGE} por mensaje con IVA (por confirmar), porque Meta cobra más caros los mensajes de promoción que los de recordatorio.`],
+  ['¿Puedo usar mi saldo de recordatorios para enviar promociones?', 'No. El saldo de recordatorios es solo para avisos de reservas. Las promociones por WhatsApp se pagan con un saldo de marketing aparte, y antes de enviar ves cuánto va a costar.'],
   ['¿Por qué el WhatsApp se cobra por mensaje?', `Porque cada mensaje le cuesta dinero a PidoHora: Meta cobra por cada uno. Preferimos cobrarte solo lo que envías, con el costo y nuestro ${MARGIN} a la vista, en vez de esconderlo en una mensualidad.`],
 ];
 
@@ -163,11 +175,11 @@ function PanelPreviews() {
   return (
     <div className="panel-previews">
       <article className="panel-mock card">
-        <p className="eyebrow">Saldo bajo</p>
+        <p className="eyebrow">Saldo de recordatorios bajo</p>
         {/* Vista previa: los botones de estas pantallas no hacen nada todavía, por eso no son botones reales. */}
         <div className="panel-mock-body" aria-hidden="true">
           <div className="panel-balance">
-            <b>{low}</b> mensajes de WhatsApp
+            <b>{low}</b> recordatorios de WhatsApp
           </div>
           <div className="meter">
             <span style={{ width: '6%' }} />
@@ -184,10 +196,10 @@ function PanelPreviews() {
       </article>
 
       <article className="panel-mock card">
-        <p className="eyebrow">Saldo agotado</p>
+        <p className="eyebrow">Saldo de recordatorios agotado</p>
         <div className="panel-mock-body" aria-hidden="true">
           <div className="panel-balance">
-            <b>0</b> mensajes de WhatsApp
+            <b>0</b> recordatorios de WhatsApp
           </div>
           <div className="meter">
             <span style={{ width: '0%' }} />
@@ -323,10 +335,13 @@ export default function Pricing() {
 
         <section className="section" id="paquetes" aria-labelledby="paquetes-t">
           <h2 id="paquetes-t" className="h1 center">
-            Paquetes de WhatsApp
+            Recordatorios y avisos de reservas
           </h2>
+          <p className="center">
+            Confirmación, recordatorio y cambio de hora por WhatsApp: unos <b>{PER_MESSAGE}</b> por mensaje.
+          </p>
           <p className="muted center">
-            Compras mensajes por adelantado y no vencen. La recarga mínima es el paquete de {formatCount(MIN_PACK.messages)}. Todos los precios incluyen IVA.
+            Compras mensajes por adelantado y no vencen. Este saldo es solo para avisos de reservas. La recarga mínima es el paquete de {formatCount(MIN_PACK.messages)}. Todos los precios incluyen IVA.
           </p>
           <ul className="packs">
             {MESSAGE_PACKS.map((p) => {
@@ -349,6 +364,48 @@ export default function Pricing() {
               );
             })}
           </ul>
+        </section>
+
+        <section className="section" id="marketing" aria-labelledby="marketing-t">
+          <h2 id="marketing-t" className="h1 center">
+            Marketing y promociones <span className="muted">(opcional)</span>
+          </h2>
+          <p className="muted center">Meta cobra más caros los mensajes de promoción que los de recordatorio.</p>
+          <div className="mk-grid">
+            <div className="card mk-card">
+              <span className="badge ok">Gratis</span>
+              <h3 className="h3">Crear promociones</h3>
+              <p className="muted">Publica ofertas en PidoHora para atraer clientes nuevos.</p>
+            </div>
+            <div className="card mk-card">
+              <span className="badge ok">Gratis</span>
+              <h3 className="h3">Enviarlas por correo</h3>
+              <p className="muted">Avísales a tus clientes sin costo.</p>
+            </div>
+            <div className="card mk-card">
+              <span className="badge warn">Por confirmar</span>
+              <h3 className="h3">Enviarlas por WhatsApp</h3>
+              <p className="pack-price">{MARKETING_PER_MESSAGE}</p>
+              <p className="muted small">
+                Por mensaje, con IVA: precio de Meta para mensajes de marketing + {MARGIN} de PidoHora. Se pagan con un <b>saldo de marketing</b>, aparte del de recordatorios.
+              </p>
+            </div>
+            <article className="card mk-card panel-mock">
+              <p className="eyebrow">Vista previa · Enviar promoción</p>
+              <div className="panel-mock-body" aria-hidden="true">
+                <b>-20 % en corte + barba</b>
+                <div className="alert-mock warn">
+                  <Icon name="whatsapp" size={18} /> Vas a enviar a {MARKETING_EXAMPLE_CLIENTS} clientes: {formatCLP(marketingReceiptFor(MARKETING_EXAMPLE_CLIENTS).total)}
+                </div>
+                <div className="mock-row">
+                  <span>Se descuenta de</span>
+                  <span className="mock-switch">Saldo de marketing</span>
+                </div>
+                <span className="btn full mock-btn">Enviar por WhatsApp</span>
+                <span className="btn white full mock-btn">Enviar gratis por correo</span>
+              </div>
+            </article>
+          </div>
         </section>
 
         <section className="section" aria-labelledby="boleta">

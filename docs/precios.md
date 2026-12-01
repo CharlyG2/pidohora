@@ -7,7 +7,8 @@ Modelo aprobado por Charles el 2026-12-01. Página pública: `/precios`.
 | Agenda, página de reservas, avisos por correo y al calendario | Gratis, sin mensualidad (uso justo) |
 | Recordatorios por WhatsApp | Costo de Meta + 20 % de PidoHora + IVA (15 % en el paquete anual) |
 | Abonos online | Comisión del medio de pago a costo (`PAYMENT_PROCESSOR_FEE`, por confirmar) + 1 % de PidoHora |
-| Promociones y aparecer en "Cerca de ti" | Gratis |
+| Aparecer en "Cerca de ti"; crear promociones y enviarlas por correo | Gratis |
+| Promociones por WhatsApp (opcional) | Precio de Meta para marketing + 20 % + IVA, unos $131 (por confirmar, `META_MARKETING_COST_PER_MESSAGE_CLP`). Saldo de marketing separado: el de recordatorios nunca se usa para promociones. Antes de enviar se muestra el costo. |
 
 ## Una sola configuración
 
@@ -21,7 +22,7 @@ se redondea a pesos y el total es la suma de las líneas, para que siempre cuadr
 
 ## Pendiente (fuera del equipo de la app)
 
-- Tarifa oficial de Meta para Chile.
+- Tarifas oficiales de Meta para Chile (utilidad y marketing).
 - Número exacto del uso justo (la web dice solo "uso justo").
 - Proveedor de pagos y su comisión (`PAYMENT_PROCESSOR_FEE`); si el 1 % lleva IVA.
 - Dominio pidohora.cl: no confirmado, la web no lo menciona.

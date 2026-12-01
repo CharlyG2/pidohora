@@ -17,7 +17,7 @@ const FEATURES: [IconName, string, string][] = [
   ['check', 'Avisos por correo y calendario gratis', 'Cada cliente recibe la confirmación y el recordatorio por correo, y la hora queda en su calendario. Incluido, sin costo.'],
   ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta. Pagas la comisión del medio de pago a costo y un ${DEPOSIT_FEE} a PidoHora. También puedes cobrar en el local.`],
   ['pin', 'Clientes que están cerca', 'Apareces gratis en "Cerca de ti" para quienes viven o están en tu zona.'],
-  ['tag', 'Promociones', 'Publica ofertas en PidoHora para atraer clientes nuevos. Gratis.'],
+  ['tag', 'Promociones', 'Crea ofertas y envíalas por correo, gratis. Por WhatsApp son opcionales y se cobran aparte.'],
 ];
 
 const STEPS = [

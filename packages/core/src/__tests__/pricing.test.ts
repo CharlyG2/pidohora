@@ -4,6 +4,8 @@ import {
   MESSAGE_PACKS,
   MIN_PACK,
   depositFees,
+  marketingPricePerMessage,
+  marketingReceiptFor,
   formatCLPDecimal,
   formatPercent,
   packReceipt,
@@ -54,5 +56,11 @@ describe('precios de WhatsApp', () => {
   it('abono de $10.000: $100 para PidoHora y el medio de pago aparte (por confirmar o según su %)', () => {
     expect(depositFees(10000)).toEqual({ processor: null, pidohora: 100 });
     expect(depositFees(10000, 0.0295)).toEqual({ processor: 295, pidohora: 100 });
+  });
+
+  it('promociones por WhatsApp: unos $131 por mensaje y 120 clientes cuestan $15.720', () => {
+    expect(Math.round(marketingPricePerMessage())).toBe(131);
+    expect(marketingReceiptFor(120).total).toBe(15720);
+    expect(marketingPricePerMessage()).toBeGreaterThan(pricePerMessage());
   });
 });
