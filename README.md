@@ -6,8 +6,8 @@ App para pedir hora en negocios de servicios: barberías, estética, psicología
 
 | Carpeta | Qué es |
 | --- | --- |
-| `apps/mobile` | App Expo / React Native (Android, iPhone y versión web de la app) |
-| `apps/web` | Página web pública (hoy Vite; pasará a Next.js, ver ADR 0003) |
+| `apps/mobile` | App Expo / React Native, **en pausa** ([dónde quedó](docs/app-movil-en-pausa.md)) |
+| `apps/web` | **Web app (prioridad desde 2026-12-01)**: Next.js, ver [docs/web-app.md](docs/web-app.md) |
 | `packages/core` | Lógica compartida: tipos, horas libres, formatos, validaciones, ubicación y datos de ejemplo |
 | `packages/tokens` | Colores, tipografía, espaciados, radios y sombras: una sola fuente para la app y la web |
 | `docs` | Auditoría, plan y decisiones de arquitectura |
@@ -46,25 +46,23 @@ npm run web           # página web pública
 
 Revisión de tipos: `npm run typecheck`. Pruebas: `npm test`. Compilar la web: `npm run build:web`. Todo corre solo en cada PR (GitHub Actions), junto con una revisión de librerías vulnerables y de llaves secretas. Para reportar una falla de seguridad, ver [`SECURITY.md`](SECURITY.md).
 
-## Estilo visual (v3)
+## Estilo visual
 
-La app usa el estilo "tecnológico y amable" del Figma (https://www.figma.com/design/F62XPHuK14vIa5nyCIrRUw): violeta `#5B4CF5` y menta `#12C29B`, sombras suaves, esquinas redondeadas e íconos de línea (`apps/mobile/src/icons.tsx`). Los colores viven en `packages/tokens/src/index.ts` con el nombre de su variable en Figma; la app y la web los leen de ahí. Mientras no haya fotos reales, las tarjetas muestran un degradado de color. La tipografía Plus Jakarta Sans se incluye en el demo web; en el teléfono aún usa la letra del sistema.
+**Web (v4, desde 2026-12-01):** coral cálido + carbón, ver [docs/design-system.md](docs/design-system.md).
+
+**App en pausa (v3):** la app usa el estilo "tecnológico y amable" del Figma (https://www.figma.com/design/F62XPHuK14vIa5nyCIrRUw): violeta `#5B4CF5` y menta `#12C29B`, sombras suaves, esquinas redondeadas e íconos de línea (`apps/mobile/src/icons.tsx`). Sus colores quedaron guardados en `packages/tokens/src/app-v3.ts`. Mientras no haya fotos reales, las tarjetas muestran un degradado de color. La tipografía Plus Jakarta Sans se incluye en el demo web; en el teléfono aún usa la letra del sistema.
 
 ## Lugares cerca de ti
 
 El cliente ve primero los lugares cerca de donde está (`packages/core/src/location.ts`). Puede usar su ubicación actual (expo-location: GPS en el teléfono, ubicación del navegador en web), la comuna donde vive (se elige al crear la cuenta o en el perfil) o elegir cualquier comuna. El inicio muestra "más visitados cerca de ti" (hasta 8 km) y "lo más cerca"; la búsqueda se ordena por distancia y cada tarjeta muestra "a 1,2 km". Por ahora los negocios usan las coordenadas de su comuna; la versión real guardará su dirección exacta.
 
-## Página web (computador y celular) — carpeta `apps/web/`
+## Web app (computador y celular) — carpeta `apps/web/`
 
-La página web es un producto aparte de la app: es donde cualquier persona entra desde el navegador,
-ve las tiendas (inicio con categorías, recomendados cerca de ti, ofertas, mejor evaluados),
-busca con filtros, mira la ficha de cada negocio y reserva. También tiene "Mis horas" y la página
-"Para negocios" con los planes. Usa los mismos datos de ejemplo y la misma lógica de horas libres
-y ubicación que la app (`packages/core`).
+Desde el 2026-12-01 la prioridad es que todo se pueda hacer desde el navegador (plan en
+[ADR 0006](docs/decisiones/0006-prioridad-web-app.md)). La web está hecha en Next.js, con el design system
+v4 coral + carbón ([docs/design-system.md](docs/design-system.md)) y una página por negocio que Google puede
+encontrar. Por ahora las reservas siguen siendo de prueba (se guardan en el navegador); las cuentas y
+reservas reales llegan en la Etapa 2.
 
-- Probar en tu computador: `npm install && npm run web`
-- Publicar: se construye con `BASE_PATH=/pidohora/ npm run build:web` y se sube a la rama `gh-pages`
-  (GitHub Pages). La web queda en `https://charlyg2.github.io/pidohora/` y la app (versión web de
-  la app del celular) en `https://charlyg2.github.io/pidohora/app/`.
-- También se puede conectar el repositorio a Vercel: carpeta raíz `apps/web`, comando `npm run build`,
-  carpeta de salida `dist`.
+- Probar en tu computador: `npm install && npm run web` y abrir http://localhost:3000
+- Cómo funciona, de dónde salen los datos y cómo publicar: [docs/web-app.md](docs/web-app.md).

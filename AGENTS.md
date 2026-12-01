@@ -1,4 +1,4 @@
-This is a monorepo (npm workspaces). The Expo/React Native app lives in `apps/mobile` (run Expo commands from there); the public website in `apps/web`; shared logic in `packages/core`; design tokens in `packages/tokens`. Architecture decisions are in `docs/decisiones/`.
+This is a monorepo (npm workspaces). Since 2026-12-01 the priority is the **web app** in `apps/web` (Next.js 16, App Router; read `node_modules/next/dist/docs/` before writing Next.js code, see docs/web-app.md). The Expo/React Native app in `apps/mobile` is paused (docs/app-movil-en-pausa.md); shared logic in `packages/core`; design tokens in `packages/tokens`. Architecture decisions are in `docs/decisiones/`.
 
 The Expo app is mobile-first: prioritize mobile patterns, performance, and cross-platform compatibility.
 

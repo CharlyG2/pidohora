@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect } from 'react';
-import { APP_URL } from '../App';
+import { APP_URL } from '../shell';
 import { Icon, type IconName } from '../icons';
 
 const FEATURES: [IconName, string, string][] = [
@@ -128,8 +130,8 @@ export default function ForBusiness() {
                 <li><Icon name="check" size={18} /> Ofertas destacadas en el inicio</li>
                 <li><Icon name="check" size={18} /> Invita de vuelta a quienes no vienen hace tiempo</li>
               </ul>
-              <a className="btn white full" href="mailto:hola@pidohora.cl">
-                Hablar con nosotros
+              <a className="btn white full" href={APP_URL}>
+                Probar gratis
               </a>
             </div>
           </div>

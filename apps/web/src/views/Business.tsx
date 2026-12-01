@@ -1,15 +1,21 @@
+'use client';
+
+import Link from 'next/link';
 import { categoryOf } from '@pidohora/core/data';
 import { formatDistance } from '@pidohora/core/location';
 import { formatCLP, formatDuration } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { businessById, businesses, href, promos, useDistance } from '../state';
-import { BusinessCard, Empty, Photo, Rating } from '../ui';
+import { href, promos, useBusiness, useBusinesses, useDistance, useToday } from '../state';
+import { ButtonLink } from '../ds';
+import { BusinessCard, Empty, minPrice, Photo, Rating } from '../ui';
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export default function BusinessPage({ id }: { id: string }) {
-  const b = businessById(id);
+  const b = useBusiness(id);
+  const businesses = useBusinesses();
+  const now = useToday();
   const distance = useDistance();
   if (!b) {
     return (
@@ -18,9 +24,9 @@ export default function BusinessPage({ id }: { id: string }) {
           title="No encontramos este negocio"
           text="Puede que el link esté mal escrito o que el negocio ya no esté en PidoHora."
           action={
-            <a className="btn" href={href({ name: 'home' })}>
+            <Link className="btn" href={href({ name: 'home' })}>
               Volver al inicio
-            </a>
+            </Link>
           }
         />
       </div>
@@ -28,15 +34,15 @@ export default function BusinessPage({ id }: { id: string }) {
   }
   const km = distance(b);
   const promo = promos[b.id];
-  const today = new Date().getDay();
+  const today = now ? now.getDay() : -1;
   const similar = businesses.filter((x) => x.id !== b.id && x.category === b.category).concat(businesses.filter((x) => x.id !== b.id && x.category !== b.category)).slice(0, 4);
 
   return (
     <div className="container page">
       <nav className="crumbs small" aria-label="Ruta">
-        <a href={href({ name: 'home' })}>Inicio</a>
+        <Link href={href({ name: 'home' })}>Inicio</Link>
         <Icon name="chevron" size={14} />
-        <a href={href({ name: 'search', q: '', cat: b.category })}>{categoryOf(b.category).label}</a>
+        <Link href={href({ name: 'search', q: '', cat: b.category })}>{categoryOf(b.category).label}</Link>
         <Icon name="chevron" size={14} />
         <span>{b.name}</span>
       </nav>
@@ -87,9 +93,9 @@ export default function BusinessPage({ id }: { id: string }) {
                     </p>
                   </div>
                   <b className="service-price">{formatCLP(s.price)}</b>
-                  <a className="btn sm" href={href({ name: 'book', id: b.id, service: s.id })}>
+                  <ButtonLink size="sm" href={href({ name: 'book', id: b.id, service: s.id })} aria-label={`Reservar ${s.name}`}>
                     Reservar
-                  </a>
+                  </ButtonLink>
                 </li>
               ))}
             </ul>
@@ -116,7 +122,8 @@ export default function BusinessPage({ id }: { id: string }) {
             <h2 id="resenas" className="h2">
               Reseñas <span className="muted">({b.reviewsCount})</span>
             </h2>
-            {b.reviews.length === 0 && <p className="muted">Calificación {b.rating.toString().replace('.', ',')} de 5 según {b.reviewsCount} clientes. Los comentarios aparecerán aquí a medida que reserven por PidoHora.</p>}
+            {b.reviews.length === 0 && b.reviewsCount === 0 && <p className="muted">Aún no tiene reseñas. Aparecerán aquí a medida que sus clientes reserven por PidoHora.</p>}
+            {b.reviews.length === 0 && b.reviewsCount > 0 && <p className="muted">Calificación {b.rating.toString().replace('.', ',')} de 5 según {b.reviewsCount} clientes. Los comentarios aparecerán aquí a medida que reserven por PidoHora.</p>}
             <div className="reviews">
               {b.reviews.map((r, i) => (
                 <article key={i} className="review card">
@@ -125,7 +132,7 @@ export default function BusinessPage({ id }: { id: string }) {
                     <b>{r.author}</b>
                     <span className="stars" aria-label={`${r.rating} de 5 estrellas`}>
                       {Array.from({ length: 5 }, (_, k) => (
-                        <Icon key={k} name="star" size={14} strokeWidth={0} fill={k < r.rating ? 'currentColor' : '#E4E3EF'} />
+                        <Icon key={k} name="star" size={14} strokeWidth={0} fill={k < r.rating ? 'currentColor' : 'var(--borde)'} />
                       ))}
                     </span>
                     <span className="muted small">hace {r.daysAgo} {r.daysAgo === 1 ? 'día' : 'días'}</span>
@@ -139,10 +146,10 @@ export default function BusinessPage({ id }: { id: string }) {
 
         <aside className="biz-side">
           <div className="card sticky">
-            <a className="btn full" href={href({ name: 'book', id: b.id })}>
-              <Icon name="calendar" size={18} /> Reservar hora
-            </a>
-            <p className="muted small center">Confirmación al instante y recordatorio por WhatsApp.</p>
+            <ButtonLink full icon="calendar" href={href({ name: 'book', id: b.id })}>
+              Reservar hora
+            </ButtonLink>
+            <p className="muted small center">Eliges servicio, profesional, día y hora en un minuto.</p>
             <h3 className="h3 side-title">Horario</h3>
             <ul className="hours">
               {ORDER.map((d) => {
@@ -186,11 +193,9 @@ export default function BusinessPage({ id }: { id: string }) {
       <div className="mobile-cta">
         <div>
           <b>{b.name}</b>
-          <p className="muted small">Desde {formatCLP(Math.min(...b.services.map((s) => s.price)))}</p>
+          {b.services.length > 0 && <p className="muted small">Desde {formatCLP(minPrice(b))}</p>}
         </div>
-        <a className="btn" href={href({ name: 'book', id: b.id })}>
-          Reservar
-        </a>
+        <ButtonLink href={href({ name: 'book', id: b.id })}>Reservar</ButtonLink>
       </div>
     </div>
   );

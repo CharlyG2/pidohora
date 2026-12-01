@@ -4,22 +4,25 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "dev": "next dev",
+    "build": "next build",
+    "build:static": "STATIC_EXPORT=1 next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@pidohora/core": "*",
     "@pidohora/tokens": "*",
+    "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
-    "@vitejs/plugin-react": "6.2.1",
     "typescript": "~6.0.3",
-    "vite": "8.3.5"
+    "vitest": "^5.1.0"
   }
 }

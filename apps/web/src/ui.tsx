@@ -1,3 +1,6 @@
+'use client';
+
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { categoryOf, type Business } from '@pidohora/core/data';
 import { COMUNAS } from '@pidohora/core/location';
@@ -29,6 +32,8 @@ export function Photo({ b, variant = 0, className = '', children }: { b: Busines
 }
 
 export function Rating({ b }: { b: Business }) {
+  // Negocios recién llegados (por ejemplo, desde la base de datos) aún no tienen reseñas.
+  if (!b.reviewsCount) return <span className="rating muted">Nuevo en PidoHora</span>;
   return (
     <span className="rating">
       <Icon name="star" size={15} fill="currentColor" strokeWidth={0} />
@@ -39,14 +44,14 @@ export function Rating({ b }: { b: Business }) {
 }
 
 export function minPrice(b: Business) {
-  return Math.min(...b.services.map((s) => s.price));
+  return b.services.length ? Math.min(...b.services.map((s) => s.price)) : 0;
 }
 
 export function BusinessCard({ b, compact }: { b: Business; compact?: boolean }) {
   const dist = useDistance()(b);
   const promo = promos[b.id];
   return (
-    <a className={'bcard' + (compact ? ' compact' : '')} href={href({ name: 'business', id: b.id })}>
+    <Link className={'bcard' + (compact ? ' compact' : '')} href={href({ name: 'business', id: b.id })}>
       <Photo b={b} className="bcard-photo">
         {promo && (
           <span className="badge promo">
@@ -66,9 +71,9 @@ export function BusinessCard({ b, compact }: { b: Business; compact?: boolean })
             {Number.isFinite(dist) ? `, ${formatDistance(dist)}` : ''}
           </span>
         </div>
-        {!compact && <p className="bcard-price">Desde <b>{'$' + minPrice(b).toLocaleString('es-CL')}</b></p>}
+        {!compact && b.services.length > 0 && <p className="bcard-price">Desde <b>{'$' + minPrice(b).toLocaleString('es-CL')}</b></p>}
       </div>
-    </a>
+    </Link>
   );
 }
 

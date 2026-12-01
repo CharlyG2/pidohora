@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react';
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { sampleBookings, type Booking } from '@pidohora/core/data';
 import { availableSlots, formatCLP, formatDateLong, formatDuration, formatTime, isValidChileanPhone, newId, nextDays, sameDay } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { actions, businessById, href, promos, useAppState } from '../state';
+import { actions, href, useBusiness, promos, useAppState } from '../state';
 import { Empty, Photo, Rating } from '../ui';
 
 const DAY_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 export default function BookingPage({ id, service }: { id: string; service?: string }) {
-  const b = businessById(id);
+  const b = useBusiness(id);
   const app = useAppState();
   const [selected, setSelected] = useState<string[]>(() => (service && b?.services.some((s) => s.id === service) ? [service] : []));
   const [proId, setProId] = useState<string>('any');
@@ -18,6 +21,11 @@ export default function BookingPage({ id, service }: { id: string; service?: str
   const [slot, setSlot] = useState<{ time: Date; proId: string } | null>(null);
   const [name, setName] = useState(app.name);
   const [phone, setPhone] = useState(app.phone);
+  // Lo guardado en el navegador llega un instante después del primer dibujo: completar si sigue vacío.
+  useEffect(() => {
+    setName((v) => v || app.name);
+    setPhone((v) => v || app.phone);
+  }, [app.name, app.phone]);
   const [pay, setPay] = useState<'online' | 'local'>('local');
   const [tried, setTried] = useState(false);
   const [done, setDone] = useState<Booking | null>(null);
@@ -26,7 +34,7 @@ export default function BookingPage({ id, service }: { id: string; service?: str
   if (!b) {
     return (
       <div className="container page">
-        <Empty title="No encontramos este negocio" text="Vuelve al inicio y búscalo de nuevo." action={<a className="btn" href={href({ name: 'home' })}>Volver al inicio</a>} />
+        <Empty title="No encontramos este negocio" text="Vuelve al inicio y búscalo de nuevo." action={<Link className="btn" href={href({ name: 'home' })}>Volver al inicio</Link>} />
       </div>
     );
   }
@@ -122,12 +130,12 @@ export default function BookingPage({ id, service }: { id: string; service?: str
             </div>
           </dl>
           <div className="row center">
-            <a className="btn" href={href({ name: 'mine' })}>
+            <Link className="btn" href={href({ name: 'mine' })}>
               Ver mis horas
-            </a>
-            <a className="btn white" href={href({ name: 'home' })}>
+            </Link>
+            <Link className="btn white" href={href({ name: 'home' })}>
               Volver al inicio
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -136,9 +144,9 @@ export default function BookingPage({ id, service }: { id: string; service?: str
 
   return (
     <div className="container page">
-      <a className="link back" href={href({ name: 'business', id: b.id })}>
+      <Link className="link back" href={href({ name: 'business', id: b.id })}>
         <Icon name="back" size={18} /> Volver a {b.name}
-      </a>
+      </Link>
       <h1 className="h1">Reserva tu hora</h1>
 
       <div className="book-layout">

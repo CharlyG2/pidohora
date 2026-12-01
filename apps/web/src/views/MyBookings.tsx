@@ -1,11 +1,15 @@
+'use client';
+
+import Link from 'next/link';
 import { useState } from 'react';
 import { formatCLP, formatDateLong, formatTime } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { actions, businessById, href, useAppState } from '../state';
+import { actions, href, useAppState, useBusinesses } from '../state';
 import { Empty, Modal, Photo } from '../ui';
 
 export default function MyBookings() {
   const { bookings } = useAppState();
+  const businesses = useBusinesses();
   const [cancel, setCancel] = useState<string | null>(null);
   const now = new Date();
   const sorted = [...bookings].sort((a, b) => a.start.localeCompare(b.start));
@@ -13,7 +17,7 @@ export default function MyBookings() {
   const past = sorted.filter((b) => new Date(b.start) <= now).reverse();
 
   const row = (bk: (typeof bookings)[number], isPast: boolean) => {
-    const biz = businessById(bk.businessId);
+    const biz = businesses.find((x) => x.id === bk.businessId);
     if (!biz) return null;
     const start = new Date(bk.start);
     const services = biz.services.filter((s) => bk.serviceIds.includes(s.id));
@@ -26,7 +30,7 @@ export default function MyBookings() {
             <Icon name="calendar" size={16} /> {formatDateLong(start)}, {formatTime(start)}
           </p>
           <h2 className="h3">
-            <a href={href({ name: 'business', id: biz.id })}>{biz.name}</a>
+            <Link href={href({ name: 'business', id: biz.id })}>{biz.name}</Link>
           </h2>
           <p className="muted small">
             {services.map((s) => s.name).join(' + ')} · con {pro?.name} · {biz.address}
@@ -35,14 +39,14 @@ export default function MyBookings() {
         </div>
         <div className="booking-actions">
           {isPast ? (
-            <a className="btn sec sm" href={href({ name: 'book', id: biz.id, service: bk.serviceIds[0] })}>
+            <Link className="btn sec sm" href={href({ name: 'book', id: biz.id, service: bk.serviceIds[0] })}>
               Volver a reservar
-            </a>
+            </Link>
           ) : (
             <>
-              <a className="btn white sm" href={href({ name: 'book', id: biz.id, service: bk.serviceIds[0] })}>
+              <Link className="btn white sm" href={href({ name: 'book', id: biz.id, service: bk.serviceIds[0] })}>
                 Reservar otra
-              </a>
+              </Link>
               <button type="button" className="btn ghost sm danger" onClick={() => setCancel(bk.id)}>
                 Cancelar
               </button>
@@ -61,9 +65,9 @@ export default function MyBookings() {
           title="Aún no tienes horas reservadas"
           text="Cuando reserves, tus horas aparecen aquí para cambiarlas o cancelarlas."
           action={
-            <a className="btn" href={href({ name: 'home' })}>
+            <Link className="btn" href={href({ name: 'home' })}>
               Buscar un lugar
-            </a>
+            </Link>
           }
         />
       ) : (

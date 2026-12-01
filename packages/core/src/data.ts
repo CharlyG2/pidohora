@@ -62,7 +62,7 @@ export type Booking = {
   note?: string;
 };
 
-export type CategoryId = 'barberia' | 'peluqueria' | 'estetica' | 'unas' | 'salud' | 'masajes' | 'mascotas' | 'deporte';
+export type CategoryId = 'barberia' | 'peluqueria' | 'estetica' | 'unas' | 'salud' | 'masajes' | 'mascotas' | 'deporte' | 'otro';
 
 export const categories: { id: CategoryId; label: string; emoji: string }[] = [
   { id: 'barberia', label: 'Barbería', emoji: '💈' },
@@ -75,8 +75,11 @@ export const categories: { id: CategoryId; label: string; emoji: string }[] = [
   { id: 'deporte', label: 'Deporte', emoji: '🏋️' },
 ];
 
+/** Rubro "Otro" de la base de datos: no aparece en la lista de rubros para elegir, pero se puede mostrar. */
+export const otherCategory: { id: CategoryId; label: string; emoji: string } = { id: 'otro', label: 'Otros servicios', emoji: '📍' };
+
 export function categoryOf(id: CategoryId) {
-  return categories.find((c) => c.id === id)!;
+  return categories.find((c) => c.id === id) ?? otherCategory;
 }
 
 /** Servicios con los que parte un negocio nuevo según su rubro. */
@@ -107,9 +110,10 @@ export const templateServices: Record<CategoryId, Omit<Service, 'id'>[]> = {
     { name: 'Corte de pelo', durationMin: 60, price: 20000 },
   ],
   deporte: [{ name: 'Clase personalizada', durationMin: 60, price: 20000 }],
+  otro: [],
 };
 
-import { teamColors } from '@pidohora/tokens';
+import { teamColors } from '@pidohora/tokens/app-v3';
 export const proColors = teamColors;
 
 const weekdays = (open: number, close: number, saturday?: { open: number; close: number }): Hours => ({

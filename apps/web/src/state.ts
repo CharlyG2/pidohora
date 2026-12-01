@@ -1,8 +1,11 @@
 // Estado de la página web: dónde está la persona, sus reservas y la navegación.
 // Se guarda en el navegador (localStorage). Más adelante vendrá de la base de datos.
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { seedBusinesses, type Booking, type Business } from '@pidohora/core/data';
+'use client';
+
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
+import { type Booking, type Business } from '@pidohora/core/data';
 import { businessPoint, distanceKm, findComuna, nearestComuna, NEARBY_KM } from '@pidohora/core/location';
 import { cleanBookings } from '@pidohora/core/persist';
 
@@ -16,11 +19,13 @@ const DEFAULT_PLACE: Place = (() => {
   return { source: 'comuna', label: c.name, lat: c.lat, lng: c.lng };
 })();
 
+const EMPTY: State = { place: null, bookings: [], name: '', phone: '' };
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const saved = { place: null, bookings: [], name: '', phone: '', ...JSON.parse(raw) } as State;
+      const saved = { ...EMPTY, ...JSON.parse(raw) } as State;
       const bookings = cleanBookings(saved.bookings);
       if (bookings.length !== saved.bookings.length) {
         localStorage.setItem(KEY, JSON.stringify({ ...saved, bookings }));
@@ -30,10 +35,13 @@ function load(): State {
   } catch {
     /* sin almacenamiento: seguimos con lo de fábrica */
   }
-  return { place: null, bookings: [], name: '', phone: '' };
+  return EMPTY;
 }
 
-let state: State = load();
+// En el servidor (y en el primer dibujo del navegador) el estado es el vacío, para que el HTML
+// generado coincida con lo que dibuja React al despertar. Lo guardado se lee justo después (hydrateState).
+let state: State = EMPTY;
+let hydrated = false;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<State>) {
@@ -51,8 +59,16 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
+/** Lee lo guardado en este navegador. Se llama una vez, al cargar la página. */
+export function hydrateState() {
+  if (hydrated) return;
+  hydrated = true;
+  state = load();
+  listeners.forEach((l) => l());
+}
+
 export function useAppState() {
-  return useSyncExternalStore(subscribe, () => state);
+  return useSyncExternalStore(subscribe, () => state, () => EMPTY);
 }
 
 export const actions = {
@@ -106,9 +122,16 @@ export function isNear(km: number) {
   return km <= NEARBY_KM;
 }
 
-export const businesses = seedBusinesses;
-export function businessById(id: string) {
-  return businesses.find((b) => b.id === id);
+const BusinessesContext = createContext<Business[]>([]);
+export const BusinessesProvider = BusinessesContext.Provider;
+
+/** Negocios publicados. Vienen del servidor (Supabase o datos de ejemplo, ver src/lib/data.ts). */
+export function useBusinesses() {
+  return useContext(BusinessesContext);
+}
+
+export function useBusiness(id: string) {
+  return useBusinesses().find((b) => b.id === id);
 }
 
 /** Ofertas de ejemplo que publican los negocios (solo en la página web por ahora). */
@@ -120,7 +143,7 @@ export const promos: Record<string, { title: string; off: number; serviceId?: st
   'box-fit': { title: 'Primera clase gratis', off: 100 },
 };
 
-// ---------- Navegación con # (funciona en cualquier hosting estático) ----------
+// ---------- Direcciones de la web ----------
 
 export type Route =
   | { name: 'home' }
@@ -130,74 +153,52 @@ export type Route =
   | { name: 'mine' }
   | { name: 'pro' };
 
-function parse(hash: string): Route {
-  const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
-  const qs = new URLSearchParams(query);
-  const parts = path.split('/').filter(Boolean);
-  switch (parts[0]) {
-    case 'buscar':
-      return { name: 'search', q: qs.get('q') ?? '', cat: qs.get('cat') ?? '' };
-    case 'negocio':
-      return parts[1] ? { name: 'business', id: parts[1] } : { name: 'home' };
-    case 'reservar':
-      return parts[1] ? { name: 'book', id: parts[1], service: qs.get('servicio') ?? undefined } : { name: 'home' };
-    case 'mis-horas':
-      return { name: 'mine' };
-    case 'negocios':
-      return { name: 'pro' };
-    default:
-      return { name: 'home' };
-  }
-}
-
+/** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
 export function href(r: Route): string {
   switch (r.name) {
     case 'home':
-      return '#/';
+      return '/';
     case 'search': {
       const qs = new URLSearchParams();
       if (r.q) qs.set('q', r.q);
       if (r.cat) qs.set('cat', r.cat);
       const s = qs.toString();
-      return '#/buscar' + (s ? '?' + s : '');
+      return '/buscar' + (s ? '?' + s : '');
     }
     case 'business':
-      return '#/negocio/' + r.id;
+      return '/negocio/' + encodeURIComponent(r.id);
     case 'book':
-      return '#/reservar/' + r.id + (r.service ? '?servicio=' + r.service : '');
+      return '/reservar/' + encodeURIComponent(r.id) + (r.service ? '?servicio=' + encodeURIComponent(r.service) : '');
     case 'mine':
-      return '#/mis-horas';
+      return '/mis-horas';
     case 'pro':
-      return '#/negocios';
+      return '/negocios';
   }
 }
 
-export function go(r: Route) {
-  location.hash = href(r);
+/** Navegar desde código (por ejemplo, al enviar el buscador). */
+export function useGo() {
+  const router = useRouter();
+  return (r: Route) => router.push(href(r));
 }
 
-export function useRoute(): Route {
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => {
-    const on = () => {
-      setHash(location.hash);
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, []);
-  return useMemo(() => parse(hash), [hash]);
-}
-
-/** Si el ancho de la ventana es de celular. */
+/** Si el ancho de la ventana es de celular. En el servidor se asume computador. */
 export function useIsMobile() {
   const q = '(max-width: 760px)';
-  const [m, setM] = useState(() => matchMedia(q).matches);
+  const [m, setM] = useState(false);
   useEffect(() => {
     const mq = matchMedia(q);
     const on = () => setM(mq.matches);
+    on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
   return m;
+}
+
+/** Fecha de hoy solo en el navegador (null al generar la página), para no fijar "hoy" al compilar. */
+export function useToday() {
+  const [d, setD] = useState<Date | null>(null);
+  useEffect(() => setD(new Date()), []);
+  return d;
 }

@@ -1,27 +1,27 @@
-import { useState, type FormEvent } from 'react';
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import type { Business } from '@pidohora/core/data';
+import { ButtonLink } from './ds';
 import { Icon } from './icons';
-import BookingPage from './pages/Booking';
-import BusinessPage from './pages/Business';
-import Home from './pages/Home';
-import MyBookings from './pages/MyBookings';
-import ForBusiness from './pages/ForBusiness';
-import SearchPage from './pages/Search';
-import { go, href, useAppState, usePlace, useRoute } from './state';
+import { BusinessesProvider, href, hydrateState, useAppState, useGo, usePlace } from './state';
 import { LocationPicker } from './ui';
 
-/** Dirección de la app (versión para celular), publicada aparte de la página web. */
-export const APP_URL = './app/';
+/** Demo de la app para celular (en pausa desde 2026-12-01, ver docs/app-movil-en-pausa.md). */
+export const APP_URL = 'https://charlyg2.github.io/pidohora/app/';
 
 export function Logo() {
   return (
-    <a className="logo" href={href({ name: 'home' })} aria-label="PidoHora, inicio">
+    <Link className="logo" href={href({ name: 'home' })} aria-label="PidoHora, inicio">
       <span className="logo-mark" aria-hidden="true">
         <Icon name="clock" size={18} strokeWidth={2.6} />
       </span>
       <span className="logo-text">
         Pido<span>Hora</span>
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -41,6 +41,7 @@ export function LocationButton({ light }: { light?: boolean }) {
 }
 
 function HeaderSearch() {
+  const go = useGo();
   const [q, setQ] = useState('');
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -66,15 +67,15 @@ function Header({ onHome }: { onHome: boolean }) {
         <div className="topbar-spacer" />
         <LocationButton />
         <nav className={'topnav' + (menu ? ' open' : '')} aria-label="Principal">
-          <a href={href({ name: 'mine' })} onClick={() => setMenu(false)}>
+          <Link href={href({ name: 'mine' })} onClick={() => setMenu(false)}>
             <Icon name="calendar" size={18} /> Mis horas{upcoming > 0 && <span className="count">{upcoming}</span>}
-          </a>
-          <a href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
+          </Link>
+          <Link href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
             <Icon name="store" size={18} /> Para negocios
-          </a>
-          <a className="btn sm" href={APP_URL}>
-            <Icon name="phone" size={17} /> Descarga la app
-          </a>
+          </Link>
+          <ButtonLink size="sm" icon="search" href={href({ name: 'search', q: '', cat: '' })}>
+            Reservar una hora
+          </ButtonLink>
         </nav>
         <button type="button" className="iconbtn menu-btn" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
           <Icon name={menu ? 'x' : 'menu'} />
@@ -84,7 +85,7 @@ function Header({ onHome }: { onHome: boolean }) {
   );
 }
 
-function Footer() {
+function Footer({ isDemo }: { isDemo: boolean }) {
   return (
     <footer className="footer">
       <div className="container footer-in">
@@ -94,58 +95,40 @@ function Footer() {
         </div>
         <div>
           <p className="eyebrow">Para clientes</p>
-          <a href={href({ name: 'search', q: '', cat: '' })}>Buscar lugares</a>
-          <a href={href({ name: 'mine' })}>Mis horas</a>
+          <Link href={href({ name: 'search', q: '', cat: '' })}>Buscar lugares</Link>
+          <Link href={href({ name: 'mine' })}>Mis horas</Link>
           <a href={APP_URL}>App para el celular</a>
         </div>
         <div>
           <p className="eyebrow">Para negocios</p>
-          <a href={href({ name: 'pro' })}>Cómo funciona</a>
-          <a href={href({ name: 'pro' }) + '?planes'}>Planes y precios</a>
+          <Link href={href({ name: 'pro' })}>Cómo funciona</Link>
+          <Link href={href({ name: 'pro' }) + '#planes'}>Planes y precios</Link>
           <a href={APP_URL}>Entrar a mi agenda</a>
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
-          <a href="mailto:hola@pidohora.cl">hola@pidohora.cl</a>
           <span className="muted">Santiago, Chile</span>
         </div>
       </div>
-      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba: las reservas se guardan solo en este navegador.</div>
+      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba: las reservas se guardan solo en este navegador.{isDemo && ' Los negocios son de ejemplo.'}</div>
     </footer>
   );
 }
 
-export default function App() {
-  const route = useRoute();
-  let page;
-  switch (route.name) {
-    case 'home':
-      page = <Home />;
-      break;
-    case 'search':
-      page = <SearchPage key={route.q + route.cat} q={route.q} cat={route.cat} />;
-      break;
-    case 'business':
-      page = <BusinessPage id={route.id} />;
-      break;
-    case 'book':
-      page = <BookingPage key={route.id} id={route.id} service={route.service} />;
-      break;
-    case 'mine':
-      page = <MyBookings />;
-      break;
-    case 'pro':
-      page = <ForBusiness />;
-      break;
-  }
+/** Marco de todas las páginas: encabezado, contenido y pie. Recibe los negocios desde el servidor. */
+export function Shell({ businesses, isDemo, children }: { businesses: Business[]; isDemo: boolean; children: ReactNode }) {
+  const pathname = usePathname();
+  useEffect(() => hydrateState(), []);
   return (
-    <>
+    <BusinessesProvider value={businesses}>
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>
         Saltar al contenido
       </button>
-      <Header onHome={route.name === 'home'} />
-      <main id="contenido" tabIndex={-1}>{page}</main>
-      <Footer />
-    </>
+      <Header onHome={pathname === '/'} />
+      <main id="contenido" tabIndex={-1}>
+        {children}
+      </main>
+      <Footer isDemo={isDemo} />
+    </BusinessesProvider>
   );
 }

@@ -38,8 +38,15 @@ jobs:
         run: npm test
         env:
           TZ: America/Santiago
-      - name: Compilar la web
+      - name: Compilar la web (Next.js)
         run: npm run build:web
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Compilar la web estática (copia para GitHub Pages)
+        run: npm run build:static -w @pidohora/web
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          BASE_PATH: /pidohora
       - name: Compilar la app para web (Expo)
         run: npx expo export --platform web
         working-directory: apps/mobile
@@ -85,7 +92,7 @@ jobs:
       - name: Buscar llaves secretas en el código del cliente
         run: |
           patron='service_role|sb_secret_|SUPABASE_SERVICE|-----BEGIN [A-Z ]*PRIVATE KEY-----'
-          if grep -rInE "$patron" apps/mobile/src apps/mobile/App.tsx apps/mobile/index.ts apps/mobile/app.json apps/web/src packages; then
+          if grep -rInE "$patron" apps/mobile/src apps/mobile/App.tsx apps/mobile/index.ts apps/mobile/app.json apps/web --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=out packages; then
             echo "::error::Se encontró una llave secreta en código que se publica. Muévela a una Edge Function o a los secretos del servidor."
             exit 1
           fi
