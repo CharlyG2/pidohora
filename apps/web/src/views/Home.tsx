@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { categories } from '@pidohora/core/data';
 import { softTints } from '@pidohora/tokens';
-import { APP_URL, LocationButton } from '../shell';
+import { LocationButton } from '../shell';
 import { categoryIcon, Icon } from '../icons';
 import { href, useBusinesses, useGo, isNear, promos, useDistance, usePlace } from '../state';
 import { BusinessCard, Photo, Rail, Section } from '../ui';
@@ -185,9 +185,9 @@ export default function Home() {
             <h2 className="h2">Lleva tus horas en el bolsillo</h2>
             <p className="muted">Con la app de PidoHora reservas en segundos y te avisamos antes de cada hora.</p>
           </div>
-          <a className="btn sec" href={APP_URL}>
+          <Link className="btn sec" href={href({ name: 'soon', kind: 'app' })}>
             Abrir la app
-          </a>
+          </Link>
         </section>
       </div>
     </>

@@ -14,6 +14,8 @@ Next.js 16 (App Router). Antes de tocar código de Next.js, leer la guía de la 
 | `/reservar/<slug>/` | Reserva (aún de prueba, se guarda en el navegador) | En el navegador; Google no la indexa |
 | `/mis-horas/` | Horas reservadas en este navegador | En el navegador; Google no la indexa |
 | `/negocios/` | Página comercial para negocios | Al publicar |
+| `/negocios/pronto/` | "Llega pronto" del Modo Business: todos los "Empezar" y "Entrar a mi agenda" llevan aquí | Al publicar; Google no la indexa |
+| `/app-celular/` | "Llega pronto" de la app para el celular | Al publicar; Google no la indexa |
 | `/sitemap.xml`, `/robots.txt` | Mapa del sitio y reglas para buscadores | Al publicar |
 
 Cada ficha de negocio lleva título y descripción propios, link canónico, vista previa para WhatsApp e
@@ -33,6 +35,9 @@ de estrellas solo se publica si hay reseñas reales.
 Hoy la base de desarrollo no tiene negocios publicados, así que la web se publica con los datos de ejemplo
 hasta que existan negocios reales (Etapa 2 y 3). Un negocio nuevo aparece en la próxima publicación de la web;
 cuando haya registro de negocios se pasará a generar su página al momento (Vercel).
+
+Mientras la web sea un mockup, **ninguna página aparece en Google** (`noindex` en todas y robots.txt sin mapa del sitio).
+Al lanzar con negocios reales se activa con `NEXT_PUBLIC_ALLOW_INDEXING=1` al publicar.
 
 Nunca va en la web la llave `service_role` ni ninguna llave secreta (la revisión automática lo verifica).
 

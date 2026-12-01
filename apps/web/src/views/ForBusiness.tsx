@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { APP_URL } from '../shell';
+import Link from 'next/link';
+import { href } from '../state';
 import { Icon, type IconName } from '../icons';
 
 const FEATURES: [IconName, string, string][] = [
@@ -18,6 +19,9 @@ const STEPS = [
   ['Agrega servicios y horario', 'Partimos con servicios típicos de tu rubro para que solo ajustes precios.'],
   ['Comparte tu link', 'pidohora.cl/tu-negocio en Instagram y WhatsApp, y empiezan a llegar reservas.'],
 ];
+
+/** Mientras no exista el Modo Business, todos los "Empezar" llevan a la pantalla Llega pronto. */
+const SOON = href({ name: 'soon', kind: 'business' });
 
 export default function ForBusiness() {
   useEffect(() => {
@@ -36,9 +40,9 @@ export default function ForBusiness() {
             </h1>
             <p className="hero-sub">Reservas online, recordatorios por WhatsApp y pagos en un solo lugar. Para barberías, salones, centros de salud, spa y cualquier negocio con horas.</p>
             <div className="row">
-              <a className="btn mint" href={APP_URL}>
+              <Link className="btn mint" href={SOON}>
                 Empieza gratis 3 meses
-              </a>
+              </Link>
               <a className="btn ghost-light" href="#planes" onClick={(e) => (e.preventDefault(), document.getElementById('planes')?.scrollIntoView({ behavior: 'smooth' }))}>
                 Ver precios
               </a>
@@ -116,9 +120,9 @@ export default function ForBusiness() {
                 <li><Icon name="check" size={18} /> Pagos con Webpay (pequeña comisión por pago)</li>
                 <li><Icon name="check" size={18} /> Apareces en PidoHora para clientes cerca</li>
               </ul>
-              <a className="btn full" href={APP_URL}>
+              <Link className="btn full" href={SOON}>
                 Probar gratis
-              </a>
+              </Link>
             </div>
             <div className="plan card">
               <h3 className="h2">Promociones</h3>
@@ -130,9 +134,9 @@ export default function ForBusiness() {
                 <li><Icon name="check" size={18} /> Ofertas destacadas en el inicio</li>
                 <li><Icon name="check" size={18} /> Invita de vuelta a quienes no vienen hace tiempo</li>
               </ul>
-              <a className="btn white full" href={APP_URL}>
+              <Link className="btn white full" href={SOON}>
                 Probar gratis
-              </a>
+              </Link>
             </div>
           </div>
         </section>
@@ -142,9 +146,9 @@ export default function ForBusiness() {
             <h2 className="h1">¿Listo para recibir reservas?</h2>
             <p>Crea tu cuenta en la app y en minutos tienes tu agenda online.</p>
             <div className="row">
-              <a className="btn mint" href={APP_URL}>
+              <Link className="btn mint" href={SOON}>
                 Crear mi cuenta de negocio
-              </a>
+              </Link>
             </div>
           </div>
         </section>
