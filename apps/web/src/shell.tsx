@@ -70,6 +70,9 @@ function Header({ onHome }: { onHome: boolean }) {
           <Link href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
             <Icon name="store" size={18} /> Para negocios
           </Link>
+          <Link href={href({ name: 'pricing' })} onClick={() => setMenu(false)}>
+            <Icon name="tag" size={18} /> Precios
+          </Link>
           <ButtonLink size="sm" icon="search" href={href({ name: 'search', q: '', cat: '' })}>
             Reservar una hora
           </ButtonLink>

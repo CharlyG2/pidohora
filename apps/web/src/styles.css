@@ -118,7 +118,7 @@ img, svg { display: block; }
 .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 21px; letter-spacing: -0.02em; flex: none; }
 .logo-text span { color: var(--marca); }
 .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--marca); color: var(--oscuro); display: inline-flex; align-items: center; justify-content: center; }
-.header-search { flex: 0 1 380px; }
+.header-search { flex: 0 1 380px; min-width: 0; }
 .header-search input { padding: 9px 0; font-size: 15px; }
 .locbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--borde); background: var(--tarjeta); font-weight: 600; font-size: 14px; max-width: 220px; color: var(--texto); }
 .locbtn svg:first-child { color: var(--texto-link); }
@@ -365,6 +365,10 @@ img, svg { display: block; }
 
 /* Precios */
 .pricing-note { margin-top: 24px; }
+.hero-included { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.hero-included li { display: flex; gap: 8px; align-items: flex-start; }
+.hero-included svg { flex: none; margin-top: 3px; color: var(--marca); }
+.free-table .badge { white-space: nowrap; }
 .free-table-wrap { padding: 8px 22px; }
 .free-table { width: 100%; border-collapse: collapse; }
 .free-table thead th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-2); padding: 12px 0; }
@@ -441,7 +445,7 @@ img, svg { display: block; }
   .free-table-wrap { padding: 4px 16px; }
   .free-table thead { display: none; }
   .free-table tbody tr:first-child { border-top: 0; }
-  .free-table td { white-space: normal; }
+  .free-table td { white-space: normal; padding-left: 8px; }
   .faq summary { padding: 16px 18px; }
   .faq details p { padding: 0 18px 16px; }
 }

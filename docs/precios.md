@@ -6,7 +6,8 @@ Modelo aprobado por Charles el 2026-12-01. Página pública: `/precios`.
 | --- | --- |
 | Agenda, página de reservas, avisos por correo y al calendario | Gratis, sin mensualidad (uso justo) |
 | Recordatorios por WhatsApp | Costo de Meta + 20 % de PidoHora + IVA (15 % en el paquete anual) |
-| Abonos online | 1 % de cada abono |
+| Abonos online | Comisión del medio de pago a costo (`PAYMENT_PROCESSOR_FEE`, por confirmar) + 1 % de PidoHora |
+| Promociones y aparecer en "Cerca de ti" | Gratis |
 
 ## Una sola configuración
 
@@ -15,14 +16,15 @@ cambia solo `META_COST_PER_MESSAGE_CLP` (hoy 20,70 pesos sin IVA, valor de refer
 paquetes, precio por mensaje, boleta de ejemplo y textos. Las pruebas están en
 `packages/core/src/__tests__/pricing.test.ts`.
 
-Paquetes: 100 (recarga mínima), 300 (recomendado), 600, 1.200 y anual de 3.600. Cada línea de la boleta
+Paquetes: 100 (recarga mínima), 300 (recomendado: alcanza para un mes de un negocio con 2 profesionales), 600, 1.200 y anual de 3.600 (15 % en vez de 20 %). Ningún mensaje vence, tampoco los del anual. Cada línea de la boleta
 se redondea a pesos y el total es la suma de las líneas, para que siempre cuadre.
 
 ## Pendiente (fuera del equipo de la app)
 
 - Tarifa oficial de Meta para Chile.
 - Número exacto del uso justo (la web dice solo "uso justo").
-- Si el 1 % de los abonos lleva IVA y si incluye la comisión de la pasarela de pago.
+- Proveedor de pagos y su comisión (`PAYMENT_PROCESSOR_FEE`); si el 1 % lleva IVA.
+- Dominio pidohora.cl: no confirmado, la web no lo menciona.
 - Política de privacidad revisada por un abogado.
 
 ## Lo que todavía es solo interfaz

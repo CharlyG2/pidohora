@@ -12,18 +12,18 @@ const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
 const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
 
 const FEATURES: [IconName, string, string][] = [
-  ['calendar', 'Agenda online 24/7', 'Tus clientes ven tus horas libres y reservan solos, de día o de noche.'],
+  ['calendar', 'Agenda online 24/7', 'Tus clientes reservan solos, de día o de noche. Cada profesional con su color y su horario.'],
   ['whatsapp', 'Recordatorios por WhatsApp', `Avisamos 24 horas antes y bajan las inasistencias. Pagas solo los que se envían: unos ${PER_MESSAGE} cada uno.`],
-  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta, con un ${DEPOSIT_FEE} visible por abono. También puedes cobrar en el local.`],
-  ['pin', 'Clientes que están cerca', 'Apareces en "Cerca de ti" para quienes viven o están en tu zona.'],
-  ['users', 'Todo tu equipo', 'Cada profesional con su color y su horario. Vista por día, semana o mes.'],
-  ['tag', 'Promociones', 'Publica ofertas en PidoHora para atraer clientes nuevos.'],
+  ['check', 'Avisos por correo y calendario gratis', 'Cada cliente recibe la confirmación y el recordatorio por correo, y la hora queda en su calendario. Incluido, sin costo.'],
+  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta. Pagas la comisión del medio de pago a costo y un ${DEPOSIT_FEE} a PidoHora. También puedes cobrar en el local.`],
+  ['pin', 'Clientes que están cerca', 'Apareces gratis en "Cerca de ti" para quienes viven o están en tu zona.'],
+  ['tag', 'Promociones', 'Publica ofertas en PidoHora para atraer clientes nuevos. Gratis.'],
 ];
 
 const STEPS = [
   ['Crea tu cuenta', 'Nombre, rubro y comuna. Toma 3 minutos.'],
   ['Agrega servicios y horario', 'Partimos con servicios típicos de tu rubro para que solo ajustes precios.'],
-  ['Comparte tu link', 'pidohora.cl/tu-negocio en Instagram y WhatsApp, y empiezan a llegar reservas.'],
+  ['Comparte tu link', 'Pon el link de tu página de reservas en Instagram y WhatsApp, y empiezan a llegar reservas.'],
 ];
 
 export default function ForBusiness() {
@@ -138,6 +138,7 @@ export default function ForBusiness() {
               </p>
               <ul>
                 <li><Icon name="check" size={18} /> Tu cliente paga al reservar</li>
+                <li><Icon name="check" size={18} /> Más la comisión del medio de pago, a costo</li>
               </ul>
             </div>
           </div>

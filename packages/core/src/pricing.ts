@@ -24,8 +24,26 @@ export const PIDOHORA_MARGIN = 0.2;
 /** Margen visible en el paquete anual. */
 export const PIDOHORA_MARGIN_ANNUAL = 0.15;
 
-/** Comisión visible por cada abono pagado online. */
+/** Comisión visible de PidoHora por cada abono pagado online. */
 export const ONLINE_DEPOSIT_FEE = 0.01;
+
+/**
+ * Comisión del medio de pago (procesador) por cada abono, cobrada a costo, sin margen de PidoHora.
+ * PENDIENTE: elegir proveedor. Mientras sea null, la web la muestra como "por confirmar".
+ * Ejemplo: 0.0295 = 2,95 %.
+ */
+export const PAYMENT_PROCESSOR_FEE: number | null = null;
+
+/** Monto del abono que se usa como ejemplo en la web. */
+export const EXAMPLE_DEPOSIT_CLP = 10000;
+
+/** Desglose de lo que se cobra por un abono: medio de pago (a costo) y PidoHora. */
+export function depositFees(amount: number, processorFee: number | null = PAYMENT_PROCESSOR_FEE) {
+  return {
+    processor: processorFee == null ? null : Math.round(amount * processorFee),
+    pidohora: Math.round(amount * ONLINE_DEPOSIT_FEE),
+  };
+}
 
 /** Días de aviso si Meta cambia su precio. */
 export const META_PRICE_CHANGE_NOTICE_DAYS = 30;
