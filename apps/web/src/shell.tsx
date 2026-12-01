@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import type { Business } from '@pidohora/core/data';
 import { ButtonLink } from './ds';
 import { Icon } from './icons';
-import { BusinessesProvider, href, hydrateState, useAppState, useGo, usePlace } from './state';
+import { BusinessesProvider, href, hydrateState, notePageView, useAppState, useGo, usePlace } from './state';
 import { LocationPicker } from './ui';
 
 export function Logo() {
@@ -94,11 +94,13 @@ function Footer({ isDemo }: { isDemo: boolean }) {
           <p className="eyebrow">Para clientes</p>
           <Link href={href({ name: 'search', q: '', cat: '' })}>Buscar lugares</Link>
           <Link href={href({ name: 'mine' })}>Mis horas</Link>
+          <Link href={href({ name: 'soon', what: 'app' })}>App para el celular</Link>
         </div>
         <div>
           <p className="eyebrow">Para negocios</p>
           <Link href={href({ name: 'pro' })}>Cómo funciona</Link>
           <Link href={href({ name: 'pro' }) + '#planes'}>Planes y precios</Link>
+          <Link href={href({ name: 'soon', what: 'negocios' })}>Entrar a mi agenda</Link>
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
@@ -114,6 +116,7 @@ function Footer({ isDemo }: { isDemo: boolean }) {
 export function Shell({ businesses, isDemo, children }: { businesses: Business[]; isDemo: boolean; children: ReactNode }) {
   const pathname = usePathname();
   useEffect(() => hydrateState(), []);
+  useEffect(() => notePageView(), [pathname]);
   return (
     <BusinessesProvider value={businesses}>
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>

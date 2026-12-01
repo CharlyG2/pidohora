@@ -151,7 +151,8 @@ export type Route =
   | { name: 'business'; id: string }
   | { name: 'book'; id: string; service?: string }
   | { name: 'mine' }
-  | { name: 'pro' };
+  | { name: 'pro' }
+  | { name: 'soon'; what: 'negocios' | 'app' };
 
 /** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
 export function href(r: Route): string {
@@ -173,6 +174,22 @@ export function href(r: Route): string {
       return '/mis-horas';
     case 'pro':
       return '/negocios';
+    case 'soon':
+      return '/pronto/' + r.what;
+  }
+}
+
+// Cuántas páginas se han visto en esta visita, para saber si "Volver" tiene a dónde volver.
+let pagesSeen = 0;
+export function notePageView() {
+  pagesSeen += 1;
+}
+export function canGoBack() {
+  if (pagesSeen > 1) return true;
+  try {
+    return !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch {
+    return false;
   }
 }
 
