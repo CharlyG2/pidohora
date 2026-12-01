@@ -99,7 +99,7 @@ function Footer({ isDemo }: { isDemo: boolean }) {
         <div>
           <p className="eyebrow">Para negocios</p>
           <Link href={href({ name: 'pro' })}>Cómo funciona</Link>
-          <Link href={href({ name: 'pro' }) + '#planes'}>Planes y precios</Link>
+          <Link href={href({ name: 'pricing' })}>Precios</Link>
           <Link href={href({ name: 'soon', what: 'negocios' })}>Entrar a mi agenda</Link>
         </div>
         <div>
