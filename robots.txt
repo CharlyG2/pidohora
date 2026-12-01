@@ -1,6 +1,3 @@
 User-Agent: *
 Allow: /
-Disallow: /reservar/
-Disallow: /mis-horas/
 
-Sitemap: https://charlyg2.github.io/pidohora/sitemap.xml
