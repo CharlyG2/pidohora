@@ -1,6 +1,6 @@
-:HL["/pidohora/_next/static/chunks/281xxe_3gox9w.css","style"]
+:HL["/pidohora/_next/static/chunks/2kvx9th6i6hgi.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"barber-king","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"negocio","h":131136,"c":"$Q2"}]]
-0:{"b":"CSlDM4YOIrLauPH4spUab","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"kc4SiepRAVoX_alT-ZvCy","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
