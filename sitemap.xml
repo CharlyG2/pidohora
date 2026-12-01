@@ -16,6 +16,11 @@
 <priority>0.5</priority>
 </url>
 <url>
+<loc>https://charlyg2.github.io/pidohora/precios/</loc>
+<changefreq>monthly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
 <loc>https://charlyg2.github.io/pidohora/negocio/barberia-el-corte/</loc>
 <changefreq>weekly</changefreq>
 <priority>0.8</priority>
