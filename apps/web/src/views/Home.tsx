@@ -177,6 +177,18 @@ export default function Home() {
           </ul>
         </section>
 
+        <section className="app-band">
+          <span className="app-band-icon">
+            <Icon name="phone" size={30} />
+          </span>
+          <div>
+            <h2 className="h2">Lleva tus horas en el bolsillo</h2>
+            <p className="muted">La app de PidoHora llega pronto. Mientras tanto, reserva desde esta web en tu celular: funciona igual.</p>
+          </div>
+          <Link className="btn sec" href={href({ name: 'soon', what: 'app' })}>
+            Abrir la app
+          </Link>
+        </section>
       </div>
     </>
   );
