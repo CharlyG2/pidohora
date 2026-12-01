@@ -15,6 +15,14 @@
  */
 export const META_COST_PER_MESSAGE_CLP = 20.7;
 
+/**
+ * Lo que cobra Meta por cada mensaje de WhatsApp de MARKETING (promociones) en Chile, en pesos y sin IVA.
+ * Meta cobra más caros los mensajes de promoción que los de recordatorio.
+ * PENDIENTE: confirmar la tarifa oficial (con 20 % e IVA da unos $131 por mensaje).
+ * Se cobra desde un "saldo de marketing" separado: el saldo de recordatorios nunca se usa para promociones.
+ */
+export const META_MARKETING_COST_PER_MESSAGE_CLP = 91.736;
+
 /** IVA en Chile. */
 export const IVA_RATE = 0.19;
 
@@ -24,8 +32,26 @@ export const PIDOHORA_MARGIN = 0.2;
 /** Margen visible en el paquete anual. */
 export const PIDOHORA_MARGIN_ANNUAL = 0.15;
 
-/** Comisión visible por cada abono pagado online. */
+/** Comisión visible de PidoHora por cada abono pagado online. */
 export const ONLINE_DEPOSIT_FEE = 0.01;
+
+/**
+ * Comisión del medio de pago (procesador) por cada abono, cobrada a costo, sin margen de PidoHora.
+ * PENDIENTE: elegir proveedor. Mientras sea null, la web la muestra como "por confirmar".
+ * Ejemplo: 0.0295 = 2,95 %.
+ */
+export const PAYMENT_PROCESSOR_FEE: number | null = null;
+
+/** Monto del abono que se usa como ejemplo en la web. */
+export const EXAMPLE_DEPOSIT_CLP = 10000;
+
+/** Desglose de lo que se cobra por un abono: medio de pago (a costo) y PidoHora. */
+export function depositFees(amount: number, processorFee: number | null = PAYMENT_PROCESSOR_FEE) {
+  return {
+    processor: processorFee == null ? null : Math.round(amount * processorFee),
+    pidohora: Math.round(amount * ONLINE_DEPOSIT_FEE),
+  };
+}
 
 /** Días de aviso si Meta cambia su precio. */
 export const META_PRICE_CHANGE_NOTICE_DAYS = 30;
@@ -103,4 +129,14 @@ export function formatPercent(rate: number): string {
 /** Cantidad con punto de miles: 1200 → "1.200". */
 export function formatCount(n: number): string {
   return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Precio de un mensaje de promoción por WhatsApp con IVA (unos $131). */
+export function marketingPricePerMessage(margin = PIDOHORA_MARGIN, metaCost = META_MARKETING_COST_PER_MESSAGE_CLP): number {
+  return pricePerMessage(margin, metaCost);
+}
+
+/** Cuánto cuesta enviar una promoción por WhatsApp a N clientes (se muestra antes de enviar). */
+export function marketingReceiptFor(recipients: number, margin = PIDOHORA_MARGIN, metaCost = META_MARKETING_COST_PER_MESSAGE_CLP): Receipt {
+  return receiptFor(recipients, margin, metaCost);
 }
