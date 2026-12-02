@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
 import { href } from '../state';
-import { ButtonLink } from '../ds';
 import { Icon, type IconName } from '../icons';
-import { formatCLP } from '@pidohora/core/utils';
-import { MIN_PACK, ONLINE_DEPOSIT_FEE, PIDOHORA_MARGIN, formatCLPDecimal, formatPercent, packReceipt, pricePerMessage } from '@pidohora/core/pricing';
+import { ONLINE_DEPOSIT_FEE, formatCLPDecimal, formatPercent, pricePerMessage } from '@pidohora/core/pricing';
 
 const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
 const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
@@ -27,9 +24,6 @@ const STEPS = [
 ];
 
 export default function ForBusiness() {
-  useEffect(() => {
-    if (location.hash.includes('planes')) document.getElementById('planes')?.scrollIntoView();
-  }, []);
   return (
     <>
       <section className="hero pro-hero">
@@ -77,78 +71,49 @@ export default function ForBusiness() {
         </div>
       </section>
 
+      {/* Beneficios: lista en dos columnas, sin tarjetas (distinta de los pasos y del cierre). */}
       <div className="container">
-        <section className="section">
-          <h2 className="h1 center">Todo lo que necesitas para tu agenda</h2>
-          <div className="features">
+        <section className="section biz-benefits" aria-labelledby="beneficios">
+          <h2 id="beneficios" className="h1">
+            Todo lo que necesitas para tu agenda
+          </h2>
+          <ul className="benefit-list">
             {FEATURES.map(([icon, title, text]) => (
-              <div key={title} className="feature card">
-                <span className="feature-icon">
+              <li key={title}>
+                <span className="feature-icon" aria-hidden="true">
                   <Icon name={icon} size={22} />
                 </span>
-                <h3 className="h3">{title}</h3>
-                <p className="muted">{text}</p>
-              </div>
+                <span>
+                  <h3 className="h3">{title}</h3>
+                  <p className="muted">{text}</p>
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
+      </div>
 
-        <section className="section">
-          <h2 className="h1 center">Empieza en 3 pasos</h2>
-          <ol className="steps">
+      {/* Pasos: franja blanca de lado a lado con una línea de tiempo. */}
+      <section className="steps-band" aria-labelledby="pasos">
+        <div className="container">
+          <h2 id="pasos" className="h1 center">
+            Empieza en 3 pasos
+          </h2>
+          <ol className="timeline">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="card">
-                <span className="step-n big">{i + 1}</span>
+              <li key={t}>
+                <span className="step-n big" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <h3 className="h3">{t}</h3>
                 <p className="muted">{d}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        <section className="section" id="planes">
-          <h2 className="h1 center">La agenda es gratis. Pagas solo los WhatsApp que se envían.</h2>
-          <p className="muted center">Sin mensualidad. Los precios incluyen IVA.</p>
-          <div className="plans three">
-            <div className="plan card">
-              <span className="badge ok">Gratis</span>
-              <h3 className="h2">Agenda</h3>
-              <ul>
-                <li><Icon name="check" size={18} /> Agenda online y link para compartir</li>
-                <li><Icon name="check" size={18} /> Tu página de reservas</li>
-                <li><Icon name="check" size={18} /> Avisos por correo y al calendario</li>
-              </ul>
-            </div>
-            <div className="plan card featured">
-              <span className="badge info">Por uso</span>
-              <h3 className="h2">WhatsApp</h3>
-              <p className="plan-price">
-                {PER_MESSAGE} <span className="muted">por mensaje</span>
-              </p>
-              <ul>
-                <li><Icon name="check" size={18} /> Costo de Meta + {formatPercent(PIDOHORA_MARGIN)} de PidoHora, a la vista</li>
-                <li><Icon name="check" size={18} /> Paquetes desde {formatCLP(packReceipt(MIN_PACK).total)} que no vencen</li>
-              </ul>
-            </div>
-            <div className="plan card">
-              <span className="badge info">Por abono</span>
-              <h3 className="h2">Abonos online</h3>
-              <p className="plan-price">
-                {DEPOSIT_FEE} <span className="muted">por abono</span>
-              </p>
-              <ul>
-                <li><Icon name="check" size={18} /> Tu cliente paga al reservar</li>
-                <li><Icon name="check" size={18} /> Más la comisión del medio de pago, a costo</li>
-              </ul>
-            </div>
-          </div>
-          <div className="row center">
-            <ButtonLink href={href({ name: 'pricing' })} icon="tag">
-              Ver precios y paquetes
-            </ButtonLink>
-          </div>
-        </section>
-
+      <div className="container">
         <section className="promo-band">
           <div className="promo-band-text">
             <h2 className="h1">¿Listo para recibir reservas?</h2>
