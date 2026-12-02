@@ -29,7 +29,17 @@ export function LocationButton({ light }: { light?: boolean }) {
     <>
       <button type="button" className={'locbtn' + (light ? ' light' : '')} onClick={() => setOpen(true)} aria-label={`Ubicación: ${place.label}. Cambiar`}>
         <Icon name={place.source === 'gps' ? 'navigation' : 'pin'} size={17} />
-        <span className="locbtn-label">{chosen ? place.label : 'Elige tu comuna'}</span>
+        <span className="locbtn-label">
+          {chosen ? (
+            place.label
+          ) : (
+            <>
+              <span className="locbtn-full">Elige tu comuna</span>
+              {/* En celular no cabe completo: se muestra corto en vez de cortado con "…". */}
+              <span className="locbtn-short">Tu comuna</span>
+            </>
+          )}
+        </span>
         <Icon name="down" size={16} />
       </button>
       {open && <LocationPicker onClose={() => setOpen(false)} />}

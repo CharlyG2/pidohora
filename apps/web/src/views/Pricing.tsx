@@ -83,7 +83,8 @@ const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: strin
 
 const FAQ: [string, string][] = [
   ['¿Hay mensualidad?', 'No. La agenda, tu página de reservas y los avisos por correo y calendario son gratis. El WhatsApp es opcional: solo pagas los mensajes que se envían. Y si cobras abonos online, pagas la comisión del medio de pago a costo más un ' + DEPOSIT_FEE + ' a PidoHora.'],
-  ['¿Los mensajes vencen?', `No. Ningún mensaje vence, tampoco los del paquete anual (${ANNUAL ? ANNUAL_TEXT(ANNUAL.messages) : ''}). Además puedes activar la recarga automática, que es opcional: cuando te quedan pocos mensajes, se compra de nuevo el paquete que elegiste.`],
+  ['¿Los mensajes vencen?', `No. Ningún mensaje vence, tampoco los del paquete anual de ${formatCount(ANNUAL?.messages ?? 0)}.`],
+  ['¿Hay recarga automática?', 'Sí, y es opcional: cuando te quedan pocos mensajes, se compra de nuevo el paquete que elegiste. La activas o la apagas cuando quieras.'],
   ['¿Qué pasa si se me acaba el saldo?', 'Tus clientes no se quedan sin aviso: el recordatorio se envía por correo, gratis, hasta que recargues.'],
   ['¿Y si Meta cambia su precio?', `El costo de cada WhatsApp lo fija Meta (la empresa dueña de WhatsApp). Si cambia, ${NOTICE} y el ${MARGIN} de PidoHora se mantiene a la vista.`],
   ['¿Cuál es la recarga mínima?', `El paquete de ${formatCount(MIN_PACK.messages)} mensajes (${formatCLP(packReceipt(MIN_PACK).total)} con IVA).`],

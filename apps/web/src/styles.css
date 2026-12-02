@@ -123,6 +123,7 @@ img, svg { display: block; }
 .locbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--borde); background: var(--tarjeta); font-weight: 600; font-size: 14px; max-width: 220px; color: var(--texto); }
 .locbtn svg:first-child { color: var(--texto-link); }
 .locbtn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.locbtn-short { display: none; }
 .locbtn.light { border: 0; background: transparent; min-height: 52px; max-width: none; font-size: 15px; }
 .topnav { display: flex; align-items: center; gap: 4px; }
 .topnav a:not(.btn) { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px; }
@@ -451,7 +452,11 @@ img, svg { display: block; }
   .free-table-wrap { padding: 4px 16px; }
   .free-table thead { display: none; }
   .free-table tbody tr:first-child { border-top: 0; }
-  .free-table td { white-space: normal; padding-left: 8px; }
+  /* En celular, una fila por línea: el precio va debajo del nombre, alineado con el texto. */
+  .free-table, .free-table tbody, .free-table tr, .free-table tbody th, .free-table td { display: block; width: 100%; }
+  .free-table tbody th { display: flex; padding: 14px 0 6px; }
+  .free-table td { text-align: left; white-space: normal; padding: 0 0 14px 48px; }
+  .free-table .badge { white-space: normal; max-width: 100%; }
   .faq summary { padding: 16px 18px; }
   .faq details p { padding: 0 18px 16px; }
 }
@@ -464,6 +469,25 @@ img, svg { display: block; }
 .footer-in a:not(.logo):hover { color: var(--texto-link); }
 .footer-brand p { max-width: 320px; }
 .footer-legal { padding: 16px 24px 28px; border-top: 1px solid var(--borde); }
+
+/* Computador chico y tablet: el menú completo no cabe en una línea, así que se abre con el botón (igual que en celular). */
+@media (max-width: 1000px) {
+  .menu-btn { display: inline-flex; }
+  .topnav { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--tarjeta); flex-direction: column; align-items: stretch; padding: 12px 24px 16px; border-bottom: 1px solid var(--borde); box-shadow: var(--sombra-flot); }
+  .topnav.open { display: flex; }
+  .topnav a:not(.btn) { padding: 12px; font-size: 16px; }
+  .topnav .btn { margin-top: 6px; }
+  /* Resultados de búsqueda: con el filtro al lado no caben 4 columnas por servicio. */
+  .result-services li { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .result-services li .muted { display: none; }
+}
+
+/* Tablet ancha: con el filtro al lado, la foto del resultado va arriba para que el texto y el botón quepan. */
+@media (max-width: 900px) {
+  .result { grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; gap: 0; }
+  .result-photo { min-height: 150px; border-radius: 0; }
+  .result-body { padding: 14px 16px 16px; }
+}
 
 /* Tablet */
 @media (max-width: 1080px) {
@@ -482,6 +506,10 @@ img, svg { display: block; }
   .topbar-in { height: 60px; gap: 8px; }
   .logo { font-size: 19px; }
   .locbtn { max-width: 150px; min-height: 38px; padding: 0 10px; }
+  .locbtn-full { display: none; }
+  .locbtn-short { display: inline; }
+  .locbtn.light .locbtn-full { display: inline; }
+  .locbtn.light .locbtn-short { display: none; }
   .menu-btn { display: inline-flex; }
   .topnav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--tarjeta); flex-direction: column; align-items: stretch; padding: 12px 16px 16px; border-bottom: 1px solid var(--borde); box-shadow: var(--sombra-flot); }
   .topnav.open { display: flex; }
@@ -552,4 +580,17 @@ img, svg { display: block; }
   .footer-in { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 32px 16px 16px; }
   .footer-brand { grid-column: span 2; }
   .footer-legal { padding: 16px; }
+}
+
+/* Celulares muy angostos (320 px): se achica el encabezado para que no se desborde. */
+@media (max-width: 359px) {
+  .container { padding: 0 12px; }
+  .topbar-in { gap: 6px; }
+  .logo { font-size: 17px; }
+  .locbtn { padding: 0 8px; gap: 4px; }
+  .locbtn > svg:last-child { display: none; }
+  .promo-band { padding: 24px 16px; }
+  .btn { white-space: normal; text-align: center; }
+  .results-tools { flex-wrap: wrap; }
+  .gallery { margin: 0 -12px; }
 }
