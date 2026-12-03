@@ -594,3 +594,115 @@ img, svg { display: block; }
   .results-tools { flex-wrap: wrap; }
   .gallery { margin: 0 -12px; }
 }
+
+/* ---------- Secciones con forma propia (brief "secciones repetidas", dic 2026) ---------- */
+
+/* Para negocios · beneficios: título a la izquierda y lista con separadores, sin tarjetas. */
+.biz-benefits { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; padding-top: 64px; }
+.biz-benefits > h2 { position: sticky; top: 96px; }
+.benefit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+.benefit-list li { display: flex; gap: 16px; align-items: flex-start; padding: 22px 0; border-top: 1px solid var(--borde); }
+.benefit-list li > span:last-child { display: flex; flex-direction: column; gap: 6px; }
+.benefit-list .feature-icon { flex: none; }
+
+/* Para negocios · pasos: franja blanca de lado a lado con línea de tiempo. */
+.steps-band { background: var(--tarjeta); border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); margin-top: 64px; padding: 56px 0 64px; }
+.steps-band .container { display: flex; flex-direction: column; gap: 36px; }
+.timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; position: relative; }
+.timeline::before { content: ''; position: absolute; top: 20px; left: calc(100% / 6); right: calc(100% / 6); border-top: 2px dashed var(--borde-fuerte); }
+.timeline li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.timeline .step-n { box-shadow: 0 0 0 8px var(--tarjeta); margin-bottom: 6px; }
+
+@media (max-width: 1080px) {
+  .biz-benefits { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .biz-benefits > h2 { position: static; }
+}
+@media (max-width: 760px) {
+  .biz-benefits { padding-top: 40px; }
+  .benefit-list { grid-template-columns: minmax(0, 1fr); }
+  .benefit-list li { padding: 18px 0; }
+  .steps-band { margin-top: 40px; padding: 36px 0 40px; }
+  .steps-band .container { gap: 24px; }
+  /* En celular la línea de tiempo queda vertical, con la línea a la izquierda. */
+  .timeline { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .timeline::before { top: 20px; bottom: 20px; left: 19px; right: auto; border-top: 0; border-left: 2px dashed var(--borde-fuerte); }
+  .timeline li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; row-gap: 4px; text-align: left; align-items: start; }
+  .timeline .step-n { grid-row: span 2; margin-bottom: 0; }
+}
+
+/* Precios · hero claro y centrado (el de Para negocios es oscuro y de dos columnas). */
+.price-hero { background: var(--marca-suave); color: var(--texto); }
+.price-hero-in { padding: 64px 24px 56px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.price-hero .hero-title { max-width: 900px; }
+.price-hero .hero-sub { opacity: 1; color: var(--texto-2); }
+.price-kicker { display: inline-flex; align-items: center; gap: 6px; background: var(--tarjeta); padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+
+/* Precios · paquetes: lista de filas al lado del ejemplo de WhatsApp. */
+.packs-split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.packs-side { display: flex; flex-direction: column; gap: 14px; }
+.pack-list { display: flex; flex-direction: column; border-top: 1px solid var(--borde); margin-top: 6px; }
+.pack-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 12px; border-bottom: 1px solid var(--borde); }
+.pack-list li.featured { background: var(--tarjeta); border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--accion); border-bottom-color: transparent; }
+.pack-list-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.pack-list-name .muted { flex-basis: 100%; }
+.pack-list-price { display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex: none; }
+.pack-list-price > b { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+
+/* Precios · marketing: texto y vista previa lado a lado. */
+.mk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; align-items: center; }
+.mk-text { display: flex; flex-direction: column; gap: 14px; }
+.mk-mock { box-shadow: inset 0 0 0 1.5px var(--borde), var(--sombra-flot); }
+
+/* Precios · tu saldo: un solo marco de panel con los dos estados. */
+.app-frame { background: var(--tarjeta); border-radius: var(--r-lg); box-shadow: var(--sombra-flot); overflow: hidden; max-width: 880px; width: 100%; margin: 0 auto; }
+.app-frame-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: var(--hundido); font-size: 13px; color: var(--texto-2); }
+.app-frame-bar > span { width: 10px; height: 10px; border-radius: 50%; background: var(--borde-fuerte); }
+.app-frame-bar b { margin-left: 8px; font-weight: 700; }
+.app-frame-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.saldo-state { display: flex; flex-direction: column; gap: 12px; padding: 24px; font-size: 14px; }
+.saldo-state + .saldo-state { border-left: 1px solid var(--borde); }
+.saldo-state .btn { margin-top: auto; }
+
+/* Precios · cierre claro en línea (el de Para negocios es una banda oscura). */
+.price-close { margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 0; border-top: 2px solid var(--texto); }
+.price-close > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+
+@media (max-width: 1080px) {
+  .packs-split, .mk-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 760px) {
+  .price-hero-in { padding: 40px 16px 36px; gap: 14px; }
+  .pack-list li { padding: 14px 8px; }
+  .pack-list li.featured { padding: 14px 12px; }
+  .pack-list-price > b { font-size: 19px; }
+  .app-frame-body { grid-template-columns: minmax(0, 1fr); }
+  .saldo-state { padding: 18px; }
+  .saldo-state + .saldo-state { border-left: 0; border-top: 1px solid var(--borde); }
+  .price-close { margin-top: 40px; }
+  .price-close .row, .price-close .btn { width: 100%; }
+}
+
+/* Inicio · Nuevos: tarjetas anchas con la foto al lado (las de "Cerca de ti" son verticales). */
+.new-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.new-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* número impar: la última ocupa la fila entera, sin huecos */
+.new-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); background: var(--tarjeta); border-radius: var(--r-lg); box-shadow: var(--sombra); overflow: hidden; min-width: 0; transition: transform 0.15s, box-shadow 0.15s; }
+.new-card:hover { transform: translateY(-2px); box-shadow: var(--sombra-flot); }
+.new-card-photo { min-height: 220px; height: 100%; }
+.new-card-photo .badge { position: absolute; top: 12px; left: 12px; }
+.new-card-body { display: flex; flex-direction: column; gap: 6px; padding: 22px; justify-content: center; }
+.new-card-body .link { margin-top: 8px; }
+
+@media (max-width: 760px) {
+  /* En celular, igual que "Cerca de ti": fila que se desliza de lado. */
+  .new-cards { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 88%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; margin: -4px; scrollbar-width: none; }
+  .new-cards::-webkit-scrollbar { display: none; }
+  .new-cards > * { scroll-snap-align: start; }
+  .new-cards > :last-child:nth-child(odd) { grid-column: auto; }
+  .new-cards:has(> :only-child) { grid-auto-columns: 100%; }
+  /* La tarjeta sigue horizontal (foto al lado) para que no se confunda con las de "Cerca de ti". */
+  .new-card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .new-card-photo { min-height: 170px; }
+  .new-card-photo .photo-icon { width: 48px; height: 48px; }
+  .new-card-body { padding: 14px; gap: 4px; }
+  .new-card-body .h2 { font-size: 18px; }
+}
