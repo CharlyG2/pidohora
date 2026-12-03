@@ -1,6 +1,6 @@
 1:"$Sreact.fragment"
-4:"/pidohora/_next/static/chunks/39vbk2fpfrnu3.js"
-5:"/pidohora/_next/static/chunks/37a-_bxm0a336.js"
+4:"/pidohora/_next/static/chunks/38pi_tmfwpddw.js"
+5:"/pidohora/_next/static/chunks/1y7_q3iht46zu.js"
 6:I[39756,["$4","$5"],"default"]
 7:I[37457,["$4","$5"],"default"]
 c:I[97367,["$4","$5"],"OutletBoundary"]
@@ -10,12 +10,12 @@ f:"ViewportBoundary"
 12:"MetadataBoundary"
 13:I[97367,["$4","$5"],"$12"]
 15:I[68027,["$4","$5"],"default",1]
-:HL["/pidohora/_next/static/chunks/3d073hj1j_ul4.css","style"]
+:HL["/pidohora/_next/static/chunks/0mpxx3tear0_a.css","style"]
 8:X
 a:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lb",[["$","script","script-0",{"src":"/pidohora/_next/static/chunks/056c7t4s7yvl8.js","async":true,"nonce":"$undefined"}]],["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":false,"v":null}}]]
 9:[["children",{"s":{"n":"slug","t":"d","k":"barber-king","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Qa"}]]
 3:[["children",{"s":"negocio","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Q9"}]]
-0:{"P":null,"c":["","negocio","barber-king",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/3d073hj1j_ul4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/39vbk2fpfrnu3.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/37a-_bxm0a336.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$L10",null,{"children":"$L11"}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":"$L14"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$15",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/3d073hj1j_ul4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"UCQO7zl7DkQBW_1VL08Wo"}
+0:{"P":null,"c":["","negocio","barber-king",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/0mpxx3tear0_a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/38pi_tmfwpddw.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/1y7_q3iht46zu.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$L10",null,{"children":"$L11"}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":"$L14"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$15",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/0mpxx3tear0_a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"RcMn5-EjU7EjFBrLDwF54"}
 17:I[16196,["$4","$5"],"Shell"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
 8:C

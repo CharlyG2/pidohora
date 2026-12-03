@@ -1,6 +1,6 @@
-:HL["/pidohora/_next/static/chunks/3d073hj1j_ul4.css","style"]
+:HL["/pidohora/_next/static/chunks/0mpxx3tear0_a.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"nails-studio","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"negocio","h":131136,"c":"$Q2"}]]
-0:{"b":"UCQO7zl7DkQBW_1VL08Wo","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"RcMn5-EjU7EjFBrLDwF54","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
