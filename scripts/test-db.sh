@@ -17,7 +17,14 @@ echo "== Imitando lo que trae Supabase"
 "${PSQL[@]}" -f supabase/tests/00_supabase_local.sql
 
 echo "== Aplicando migraciones"
+ANTES_E2=1
 for f in supabase/migrations/*.sql; do
+  # Antes de la primera migración de la Etapa 2 se cargan datos "antiguos" para probar que se traspasan.
+  if [ "$ANTES_E2" = 1 ] && [[ "$(basename "$f")" > "20261214" ]]; then
+    echo "   (datos de antes de la Etapa 2)"
+    "${PSQL[@]}" -f supabase/tests/05_datos_antes_de_etapa2.sql >/dev/null
+    ANTES_E2=0
+  fi
   echo "   $f"
   "${PSQL[@]}" -f "$f"
 done
@@ -25,6 +32,7 @@ done
 echo "== Pruebas"
 "${PSQL[@]}" -f supabase/tests/01_datos_de_prueba.sql >/dev/null
 "${PSQL[@]}" -f supabase/tests/10_pruebas.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  //'
+"${PSQL[@]}" -f supabase/tests/20_etapa2.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  //'
 
 echo "== Dos reservas a la misma hora, al mismo tiempo"
 # Dos sesiones intentan tomar la misma hora: la primera espera 2 segundos antes de confirmar.
