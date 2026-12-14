@@ -153,6 +153,7 @@ export type Route =
   | { name: 'mine' }
   | { name: 'pro' }
   | { name: 'pricing' }
+  | { name: 'contact' }
   | { name: 'soon'; what: 'negocios' | 'app' };
 
 /** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
@@ -177,6 +178,8 @@ export function href(r: Route): string {
       return '/negocios';
     case 'pricing':
       return '/precios';
+    case 'contact':
+      return '/contacto';
     case 'soon':
       return '/pronto/' + r.what;
   }

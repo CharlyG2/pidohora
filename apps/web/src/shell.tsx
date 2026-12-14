@@ -117,6 +117,7 @@ function Footer({ isDemo }: { isDemo: boolean }) {
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
+          <Link href={href({ name: 'contact' })}>Contacto</Link>
           <span className="muted">Santiago, Chile</span>
         </div>
       </div>

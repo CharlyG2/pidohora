@@ -38,7 +38,7 @@ export function Button({ variant = 'primary', size = 'md', full, icon, children,
 
 /** Mismo aspecto que Button, pero lleva a otra página (para que el navegador y Google lo entiendan como link). */
 export function ButtonLink({ variant = 'primary', size = 'md', full, icon, children, href, className, ...rest }: Common & { href: string; className?: string; 'aria-label'?: string }) {
-  const isExternal = /^https?:\/\//.test(href);
+  const isExternal = /^(https?:\/\/|mailto:)/.test(href);
   const cls = buttonClass(variant, size, full, className);
   const content = (
     <>
