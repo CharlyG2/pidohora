@@ -1,0 +1,163 @@
+/* PidoHora · movimiento (dic 2026). Ver docs/movimiento.md.
+   Todo lo que se mueve está dentro de "prefers-reduced-motion: no-preference": quien pidió reducir el
+   movimiento en su sistema ve la página quieta. Solo se anima opacity y transform (rápido en celulares).
+   Curva y tiempos: --curva, --rapido y --normal vienen de @pidohora/tokens. */
+
+:root {
+  --entrada: 560ms;
+  --cascada: 70ms;
+  --curva-salida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ph-sube { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes ph-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ph-baja { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ph-ventana { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes ph-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ph-subrayado { from { background-size: 0% 0.09em; } to { background-size: 100% 0.09em; } }
+@keyframes ph-brillo { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-7%, 10%, 0) scale(1.15); } }
+@keyframes ph-flota { 0%, 100% { transform: rotate(1.5deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(-8px); } }
+@keyframes ph-maqueta { from { opacity: 0; transform: rotate(4deg) translate(24px, 24px) scale(0.96); } to { opacity: 1; transform: rotate(1.5deg); } }
+@keyframes ph-onda { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Hero (Inicio, Para negocios y Precios) ---------- */
+  /* Brillo coral de fondo que se desplaza muy lento: da vida sin distraer. */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 900px;
+    height: 600px;
+    max-width: 120vw;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--marca) 30%, transparent), transparent);
+    z-index: -1;
+    pointer-events: none;
+    animation: ph-brillo 14s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  /* Entrada escalonada: etiqueta, título, texto, buscador y chips, uno tras otro. */
+  .hero-in > *,
+  .pro-hero-in > div:first-child > *,
+  .price-hero-in > * {
+    animation: ph-sube var(--entrada) var(--curva-salida) both;
+  }
+  .hero-in > :nth-child(2), .pro-hero-in > div:first-child > :nth-child(2), .price-hero-in > :nth-child(2) { animation-delay: 80ms; }
+  .hero-in > :nth-child(3), .pro-hero-in > div:first-child > :nth-child(3), .price-hero-in > :nth-child(3) { animation-delay: 160ms; }
+  .hero-in > :nth-child(4), .pro-hero-in > div:first-child > :nth-child(4), .price-hero-in > :nth-child(4) { animation-delay: 240ms; }
+  .hero-in > :nth-child(5), .pro-hero-in > div:first-child > :nth-child(5), .price-hero-in > :nth-child(5) { animation-delay: 320ms; }
+
+  /* Las sugerencias "Lo más buscado" entran una a una. */
+  .hero-popular > * { animation: ph-sube 420ms var(--curva-salida) both; animation-delay: calc(360ms + var(--n, 0) * 40ms); }
+  .hero-popular > :nth-child(2) { --n: 1; }
+  .hero-popular > :nth-child(3) { --n: 2; }
+  .hero-popular > :nth-child(4) { --n: 3; }
+  .hero-popular > :nth-child(5) { --n: 4; }
+  .hero-popular > :nth-child(6) { --n: 5; }
+  .hero-popular > :nth-child(7) { --n: 6; }
+
+  /* "cerca de ti": subrayado suave que se dibuja de izquierda a derecha (sigue el texto si salta de línea). */
+  .hero-in .hero-title span, .pro-hero .hero-title span {
+    background: linear-gradient(color-mix(in srgb, var(--marca) 35%, transparent), color-mix(in srgb, var(--marca) 35%, transparent)) no-repeat left 92% / 0% 0.09em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: ph-subrayado 800ms var(--curva-salida) 520ms both;
+  }
+
+  /* Buscador del inicio: se eleva un poco al escribir. */
+  .hero-search { transition: transform var(--normal) var(--curva), box-shadow var(--normal) var(--curva); }
+  .hero-search:focus-within { transform: translateY(-2px); }
+
+  /* Para negocios: la agenda de ejemplo entra girando y luego flota; las reservas van llegando. */
+  .pro-mock { animation: ph-maqueta 760ms var(--curva-salida) 200ms both, ph-flota 6s ease-in-out 1.2s infinite; }
+  .pro-mock-row { animation: ph-sube 480ms var(--curva-salida) both; }
+  .pro-mock-row:nth-child(2) { animation-delay: 520ms; }
+  .pro-mock-row:nth-child(3) { animation-delay: 640ms; }
+  .pro-mock-row:nth-child(4) { animation-delay: 760ms; }
+  .pro-mock-row:nth-child(5) { animation-delay: 880ms; }
+  .pro-mock-row svg { animation: ph-pop 420ms var(--curva-salida) both; }
+  .pro-mock-row:nth-child(2) svg { animation-delay: 820ms; }
+  .pro-mock-row:nth-child(3) svg { animation-delay: 940ms; }
+  .pro-mock-row:nth-child(4) svg { animation-delay: 1060ms; }
+  .pro-mock-row:nth-child(5) svg { animation-delay: 1180ms; }
+
+  /* ---------- Aparición al bajar (src/motion.ts pone .reveal y luego .in) ---------- */
+  .reveal { opacity: 0; transform: translateY(22px); }
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--entrada) var(--curva-salida), transform var(--entrada) var(--curva-salida);
+    transition-delay: calc(var(--i, 0) * var(--cascada));
+  }
+  /* Al terminar, src/motion.ts quita .reveal/.in y cada tarjeta recupera su propio efecto al pasar el mouse. */
+
+  /* ---------- Detalles al pasar el mouse o tocar ---------- */
+  .btn { transition: background var(--rapido) var(--curva), transform var(--normal) var(--curva), box-shadow var(--normal) var(--curva); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px) scale(0.98); transition-duration: 60ms; }
+  .btn:disabled, .btn[aria-disabled='true'] { transform: none; }
+  .chip { transition: background var(--rapido) var(--curva), border-color var(--rapido) var(--curva), transform var(--normal) var(--curva); }
+  .chip:hover { transform: translateY(-1px); }
+  .cat { transition: transform var(--normal) var(--curva), box-shadow var(--normal) var(--curva); }
+  .cat:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+  .cat svg { transition: transform 300ms var(--curva-salida); }
+  .cat:hover svg { transform: scale(1.15) rotate(-6deg); }
+  .bcard, .offer, .new-card { transition: transform 260ms var(--curva), box-shadow 260ms var(--curva); }
+  .bcard:hover, .offer:hover, .new-card:hover { transform: translateY(-4px); box-shadow: var(--sombra-flot); }
+  .bcard .photo, .offer .photo, .new-card .photo { transition: filter 260ms var(--curva); }
+  .bcard:hover .photo-icon, .offer:hover .photo-icon, .new-card:hover .photo-icon { transform: scale(1.08); }
+  .photo-icon { transition: transform 320ms var(--curva-salida); }
+  .new-card .link, .section-head .link { display: inline-block; transition: transform var(--normal) var(--curva); }
+  .new-card:hover .link { transform: translateX(4px); }
+  .rail-btn { transition: transform var(--normal) var(--curva), opacity var(--normal); animation: ph-aparece var(--normal) both; }
+  .rail-btn:hover { transform: scale(1.08); }
+  .slot { transition: background var(--rapido) var(--curva), border-color var(--rapido) var(--curva), color var(--rapido), transform var(--normal) var(--curva); }
+  .slot:hover { transform: translateY(-1px); }
+  .slot.on { animation: ph-pop 300ms var(--curva-salida); }
+  .slots { animation: ph-aparece 280ms var(--curva) both; }
+  .comuna { transition: background var(--rapido) var(--curva); }
+  .count { animation: ph-pop 360ms var(--curva-salida) both; }
+
+  /* Encabezado: aparece una sombra leve cuando la página ya bajó. */
+  .topbar { transition: box-shadow var(--normal) var(--curva); }
+  .topbar.scrolled { box-shadow: 0 6px 20px -12px color-mix(in srgb, var(--oscuro) 35%, transparent); }
+
+  /* Menú del celular: baja suave en vez de aparecer de golpe. */
+  .topnav.open { animation: ph-baja 220ms var(--curva-salida) both; }
+
+  /* Ventanas (elegir comuna): el fondo se oscurece y la ventana sube. */
+  .scrim { animation: ph-aparece 200ms var(--curva) both; }
+  .modal { animation: ph-ventana 280ms var(--curva-salida) both; }
+
+  /* Preguntas frecuentes: la respuesta aparece con un fundido. */
+  .faq summary svg { transition: transform 260ms var(--curva-salida); }
+  .faq details[open] > :not(summary) { animation: ph-baja 260ms var(--curva-salida) both; }
+
+  /* Reserva lista: el check "salta" y deja una onda. */
+  .done-icon { position: relative; animation: ph-pop 520ms var(--curva-salida) 120ms both; }
+  .done-icon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--exito-relleno); z-index: -1; animation: ph-onda 900ms ease-out 450ms 2 both; }
+  .done { isolation: isolate; }
+  .done > :not(.done-icon) { animation: ph-sube 480ms var(--curva-salida) both; animation-delay: 300ms; }
+
+  /* Mensajes de error o aviso: entran con un fundido para que se noten sin sobresaltar. */
+  .alert, .note { animation: ph-aparece 240ms var(--curva) both; }
+
+}
+
+/* Quien pidió reducir el movimiento: nada se desplaza (también los efectos de hover que ya existían). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cat:hover, .bcard:hover, .offer:hover, .new-card:hover, .btn:active { transform: none; }
+}
+
+/* Al imprimir, todo visible. */
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}

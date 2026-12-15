@@ -8,6 +8,7 @@ import { ButtonLink } from './ds';
 import { Icon } from './icons';
 import { BusinessesProvider, href, hydrateState, notePageView, useAppState, useGo, usePlace } from './state';
 import { LocationPicker } from './ui';
+import { useMotion } from './motion';
 
 export function Logo() {
   return (
@@ -132,6 +133,7 @@ export function Shell({ businesses, isDemo, children }: { businesses: Business[]
   const pathname = usePathname();
   useEffect(() => hydrateState(), []);
   useEffect(() => notePageView(), [pathname]);
+  useMotion(pathname);
   return (
     <BusinessesProvider value={businesses}>
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>
