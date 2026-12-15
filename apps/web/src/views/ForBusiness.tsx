@@ -3,16 +3,15 @@
 import Link from 'next/link';
 import { href } from '../state';
 import { Icon, type IconName } from '../icons';
-import { ONLINE_DEPOSIT_FEE, formatCLPDecimal, formatPercent, pricePerMessage } from '@pidohora/core/pricing';
+import { formatCLPDecimal, pricePerMessage } from '@pidohora/core/pricing';
 
 const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
-const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
 
 const FEATURES: [IconName, string, string][] = [
   ['calendar', 'Agenda online 24/7', 'Tus clientes reservan solos, de día o de noche. Cada profesional con su color y su horario.'],
   ['whatsapp', 'Recordatorios por WhatsApp', `Avisamos 24 horas antes y bajan las inasistencias. Pagas solo los que se envían: unos ${PER_MESSAGE} cada uno.`],
   ['check', 'Avisos por correo y calendario gratis', 'Cada cliente recibe la confirmación y el recordatorio por correo, y la hora queda en su calendario. Incluido, sin costo.'],
-  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta. Pagas la comisión del medio de pago a costo y un ${DEPOSIT_FEE} a PidoHora. También puedes cobrar en el local.`],
+  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta. Pagas la comisión del medio de pago a costo. También puedes cobrar en el local.`],
   ['pin', 'Clientes que están cerca', 'Apareces gratis en "Cerca de ti" para quienes viven o están en tu zona.'],
   ['tag', 'Promociones', 'Crea ofertas y envíalas por correo, gratis. Por WhatsApp son opcionales y se cobran aparte.'],
 ];
