@@ -72,11 +72,13 @@ export type NewBooking = {
   name: string;
   email: string;
   phone: string;
+  /** La persona marcó la casilla de tratamiento de datos. Sin esto no se reserva. */
+  acceptPrivacy: boolean;
 };
 
-/** Crea la reserva. El precio y la hora de término los calcula la base de datos. Devuelve el código del link. */
-export async function createBooking(b: NewBooking): Promise<{ bookingId: string; token: string }> {
-  const { data, error } = await db().rpc('create_booking', {
+/** Lo que se envía a create_booking. Aparte para poder probarlo sin conexión. */
+export function createBookingArgs(b: NewBooking) {
+  return {
     p_business_id: b.businessDbId,
     p_staff_id: b.staffId,
     p_service_ids: b.serviceIds,
@@ -85,7 +87,15 @@ export async function createBooking(b: NewBooking): Promise<{ bookingId: string;
     p_customer_phone: b.phone || null,
     p_customer_email: b.email,
     p_source: 'web',
-  });
+    // La base guarda la fecha en customers.privacy_accepted_at.
+    p_accept_privacy: b.acceptPrivacy,
+  };
+}
+
+/** Crea la reserva. El precio y la hora de término los calcula la base de datos. Devuelve el código del link. */
+export async function createBooking(b: NewBooking): Promise<{ bookingId: string; token: string }> {
+  if (!b.acceptPrivacy) throw new LiveError('Para reservar, acepta los Términos y la Política de Privacidad.');
+  const { data, error } = await db().rpc('create_booking', createBookingArgs(b));
   if (error) fail(error, 'No pudimos guardar tu reserva. Intenta de nuevo.');
   const row = (data as { booking_id: string; manage_token: string }[])[0];
   return { bookingId: row.booking_id, token: row.manage_token };
