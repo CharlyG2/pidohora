@@ -60,6 +60,13 @@ Sin las variables de Supabase, la página de reserva avisa que las reservas no e
 Limitación conocida: las horas se muestran en la hora del dispositivo. Para alguien en Chile coincide con la del
 negocio; desde otra zona horaria la base rechaza horas fuera del horario (`PH003`).
 
+### Inicio: carrusel y secciones vacías (15-12-2026)
+
+- Las flechas del carrusel "Cerca de ti" solo aparecen si hay más tarjetas hacia ese lado. Si todas caben
+  (por ejemplo 4 tarjetas en 1366 px) no se ve ninguna. En celular nunca hay flechas: se desliza con el dedo.
+- Si todos los negocios ya salen en "Nuevos en PidoHora" u "Ofertas", la sección "Cerca de ti" no se muestra
+  (antes quedaba el título con el carrusel vacío; pasaba con los negocios de ejemplo de Supabase, que son todos nuevos).
+
 ### Lo que se borró o cambió al conectar Supabase (15-12-2026)
 
 - Reservas, nombre y teléfono guardados en el navegador (`localStorage`): eliminados. Al abrir la web se borran
