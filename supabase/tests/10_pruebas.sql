@@ -41,10 +41,11 @@ insert into public.memberships (business_id, user_id, role)
   select id, 'a0000000-0000-0000-0000-000000000003', 'staff' from public.businesses where slug = 'barberia-prueba-a';
 update public.businesses set is_published = true where slug = 'barberia-prueba-a';
 select tests.check((select count(*) from public.staff) = 2, 'la dueña A ve su equipo');
-select tests.check((select status from public.subscriptions) = 'trialing', 'el negocio nuevo parte con prueba gratis');
+-- E2-10: el plan de $5.990 se sacó (antes estas dos pruebas revisaban la prueba gratis de 90 días).
+select tests.check((select count(*) from public.subscriptions) = 0, 'crear un negocio ya no crea una suscripción');
 select tests.check(
-  (select trial_ends_at::date from public.subscriptions) = (now() + interval '90 days')::date,
-  'la prueba gratis dura 90 días');
+  (select count(*) from public.memberships where role = 'owner') = 1 and (select count(*) from public.branches) = 1,
+  'crear un negocio sigue creando al dueño y la sucursal');
 select tests.expect_error(
   $$select public.create_business('Otro', 'barberia-prueba-a', 'barberia')$$, 'PH002', 'no se puede repetir el link de otro negocio');
 commit;
@@ -64,7 +65,7 @@ begin;
 select tests.act_as('b0000000-0000-0000-0000-000000000001');
 select tests.check((select count(*) from public.businesses where slug = 'barberia-prueba-a') = 1, 'B ve la vitrina de A porque está publicado');
 select tests.check((select count(*) from public.memberships where business_id = (select id from public.businesses where slug = 'barberia-prueba-a')) = 0, 'B no ve el equipo interno (membresías) de A');
-select tests.check((select count(*) from public.subscriptions) = 1, 'B solo ve su propia suscripción');
+select tests.check((select count(*) from public.subscriptions) = 0, 'B no tiene suscripción (E2-10: no hay plan pagado)');
 with u as (update public.services set price_clp = 1 where business_id = (select id from public.businesses where slug = 'barberia-prueba-a') returning 1)
   select tests.check((select count(*) from u) = 0, 'B no puede cambiar precios de A');
 with d as (delete from public.staff where business_id = (select id from public.businesses where slug = 'barberia-prueba-a') returning 1)
@@ -92,7 +93,7 @@ begin;
 select tests.act_as(null);
 select tests.check((select count(*) from public.businesses) = 1, 'el público solo ve negocios publicados');
 select tests.check((select count(*) from public.services) = 3, 'el público ve los servicios del negocio publicado');
-select tests.check((select count(*) from public.plans) = 1, 'el público ve los planes');
+select tests.check((select count(*) from public.plans) = 0, 'el plan de $5.990 ya no se muestra (E2-10)');
 select tests.expect_error($$select count(*) from public.customers$$, '42501', 'el público no puede leer clientes');
 select tests.expect_error($$select count(*) from public.bookings$$, '42501', 'el público no puede leer reservas');
 select tests.expect_error(

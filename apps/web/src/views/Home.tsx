@@ -7,7 +7,7 @@ import { formatDistance } from '@pidohora/core/location';
 import { softTints } from '@pidohora/tokens';
 import { LocationButton } from '../shell';
 import { categoryIcon, Icon } from '../icons';
-import { href, useBusinesses, useGo, isNear, promos, useDistance, usePlace } from '../state';
+import { href, useBusinesses, useGo, isNear, promoOf, useDistance, usePlace } from '../state';
 import { BusinessCard, Photo, Rail, Rating, Section, minPrice } from '../ui';
 
 /** Tarjeta ancha para "Nuevos": foto al lado y el negocio como protagonista (distinta de la de "Cerca de ti"). */
@@ -50,8 +50,8 @@ export default function Home() {
   const withDist = businesses.map((b) => ({ b, km: distance(b) }));
   const byDistance = [...withDist].sort((a, b) => a.km - b.km);
   const fresh = byDistance.filter((x) => x.b.isNew);
-  const offers = byDistance.filter((x) => !x.b.isNew && promos[x.b.id]).map((x) => x.b);
-  const rest = byDistance.filter((x) => !x.b.isNew && !promos[x.b.id]);
+  const offers = byDistance.filter((x) => !x.b.isNew && promoOf(x.b)).map((x) => x.b);
+  const rest = byDistance.filter((x) => !x.b.isNew && !promoOf(x.b));
   const nearSorted = rest.filter((x) => isNear(x.km)).sort((a, b) => b.b.visits - a.b.visits).map((x) => x.b);
   const closest = rest.map((x) => x.b);
   const comunas = Object.entries(
@@ -137,10 +137,10 @@ export default function Home() {
               {offers.slice(0, 4).map((b) => (
                 <Link key={b.id} className="offer" href={href({ name: 'business', id: b.id })}>
                   <Photo b={b} variant={2} className="offer-photo">
-                    <span className="offer-off">{promos[b.id].off === 100 ? 'Gratis' : `-${promos[b.id].off}%`}</span>
+                    <span className="offer-off">{promoOf(b)!.off === 100 ? 'Gratis' : `-${promoOf(b)!.off}%`}</span>
                   </Photo>
                   <div className="offer-body">
-                    <p className="h3">{promos[b.id].title}</p>
+                    <p className="h3">{promoOf(b)!.title}</p>
                     <p className="muted small">
                       {b.name} · {b.comuna}
                     </p>

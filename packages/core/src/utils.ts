@@ -62,7 +62,7 @@ export function availableSlots(
   professionalId: string,
   day: Date,
   durationMin: number,
-  bookings: Booking[],
+  bookings: Pick<Booking, 'businessId' | 'professionalId' | 'start' | 'durationMin'>[],
   now: Date = new Date(),
 ): Date[] {
   const hours = business.hours[day.getDay()];

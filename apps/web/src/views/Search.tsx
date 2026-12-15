@@ -6,7 +6,7 @@ import { categories, categoryOf, type Business } from '@pidohora/core/data';
 import { formatDistance } from '@pidohora/core/location';
 import { formatCLP, norm } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { href, isNear, useBusinesses, useGo, promos, useDistance, usePlace } from '../state';
+import { href, isNear, useBusinesses, useGo, promoOf, useDistance, usePlace } from '../state';
 import { BusinessCard, Empty, minPrice, Photo, Rating } from '../ui';
 
 type Sort = 'near' | 'rating' | 'price';
@@ -40,7 +40,7 @@ export default function SearchPage({ q: initialQ, cat: initialCat }: { q: string
     .filter(({ b }) => matches(b, initialQ))
     .filter(({ b }) => !cat || b.category === cat)
     .filter(({ km }) => !maxKm || km <= maxKm)
-    .filter(({ b }) => !onlyOffers || promos[b.id])
+    .filter(({ b }) => !onlyOffers || promoOf(b))
     .filter(({ b }) => !onlyOpen || openToday(b))
     .sort((a, b) => (sort === 'near' ? a.km - b.km : sort === 'rating' ? b.b.rating - a.b.rating : minPrice(a.b) - minPrice(b.b)));
 
@@ -157,9 +157,9 @@ export default function SearchPage({ q: initialQ, cat: initialCat }: { q: string
                     {Number.isFinite(km) ? ` · ${formatDistance(km)}` : ''}
                   </span>
                 </div>
-                {promos[b.id] && (
+                {promoOf(b) && (
                   <p className="promo-line">
-                    <Icon name="tag" size={15} /> {promos[b.id].title}
+                    <Icon name="tag" size={15} /> {promoOf(b)!.title}
                   </p>
                 )}
                 <ul className="result-services">

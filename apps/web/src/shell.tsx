@@ -63,9 +63,8 @@ function HeaderSearch() {
 }
 
 function Header({ onHome }: { onHome: boolean }) {
-  const { bookings } = useAppState();
+  const { upcoming } = useAppState();
   const [menu, setMenu] = useState(false);
-  const upcoming = bookings.filter((b) => new Date(b.start) > new Date()).length;
   return (
     <header className={'topbar' + (onHome ? ' on-home' : '')}>
       <div className="container topbar-in">
@@ -117,10 +116,11 @@ function Footer({ isDemo }: { isDemo: boolean }) {
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
+          <Link href={href({ name: 'contact' })}>Contacto</Link>
           <span className="muted">Santiago, Chile</span>
         </div>
       </div>
-      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba: las reservas se guardan solo en este navegador.{isDemo && ' Los negocios son de ejemplo.'}</div>
+      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba.{isDemo && ' Los negocios son de ejemplo y sus reservas son de prueba.'}</div>
     </footer>
   );
 }

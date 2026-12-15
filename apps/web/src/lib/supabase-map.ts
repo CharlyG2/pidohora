@@ -6,6 +6,7 @@ import type { Business, CategoryId, Hours } from '@pidohora/core/data';
 /** Columnas que la web pide a Supabase. Solo datos públicos: nada de clientes ni reservas. */
 export const PUBLIC_BUSINESS_SELECT = [
   'id,slug,name,category,description,phone',
+  'min_advance_minutes,max_advance_days,cancellation_window_minutes,require_customer_phone',
   'branches(address,comuna,lat,lng,is_active,opening_hours(weekday,opens,closes))',
   'services(id,name,duration_minutes,price_clp,is_active,sort_order)',
   'staff(id,display_name,role_title,color,is_active,sort_order)',
@@ -18,6 +19,10 @@ export type DbBusiness = {
   category: string;
   description: string;
   phone: string | null;
+  min_advance_minutes: number;
+  max_advance_days: number;
+  cancellation_window_minutes: number;
+  require_customer_phone: boolean;
   branches: {
     address: string;
     comuna: string;
@@ -97,5 +102,12 @@ export function toBusiness(row: DbBusiness): Business {
       .map((p) => ({ id: p.id, name: p.display_name, role: p.role_title, color: p.color })),
     reviews: [],
     isNew: true,
+    dbId: row.id,
+    rules: {
+      minAdvanceMin: row.min_advance_minutes,
+      maxAdvanceDays: row.max_advance_days,
+      cancelWindowMin: row.cancellation_window_minutes,
+      requirePhone: row.require_customer_phone,
+    },
   };
 }

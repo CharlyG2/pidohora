@@ -36,7 +36,8 @@ async function fromSupabase(url: string, key: string): Promise<Business[]> {
 export const getSource = cache(async (): Promise<Source> => {
   const cfg = supabaseConfig();
   if (!cfg) return { businesses: seedBusinesses, isDemo: true };
-  return { businesses: await fromSupabase(cfg.url, cfg.key), isDemo: false };
+  // En el proyecto de desarrollo los negocios cargados son de ejemplo (supabase/demo): la web lo sigue avisando.
+  return { businesses: await fromSupabase(cfg.url, cfg.key), isDemo: process.env.NEXT_PUBLIC_SAMPLE_BUSINESSES === '1' };
 });
 
 export async function getBusiness(id: string): Promise<Business | undefined> {
