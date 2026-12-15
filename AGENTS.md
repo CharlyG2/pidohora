@@ -1,4 +1,4 @@
-This is a monorepo (npm workspaces). The Expo/React Native app lives in `apps/mobile` (run Expo commands from there); the public website in `apps/web`; shared logic in `packages/core`; design tokens in `packages/tokens`. Architecture decisions are in `docs/decisiones/`.
+This is a monorepo (npm workspaces). Since 2026-12-01 the priority is the **web app** in `apps/web` (Next.js 16, App Router; read `node_modules/next/dist/docs/` before writing Next.js code, see docs/web-app.md). The Expo/React Native app in `apps/mobile` is paused (docs/app-movil-en-pausa.md); shared logic in `packages/core`; design tokens in `packages/tokens`. Architecture decisions are in `docs/decisiones/`.
 
 The Expo app is mobile-first: prioritize mobile patterns, performance, and cross-platform compatibility.
 
@@ -41,3 +41,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Agents (subagents)
+
+Specialised Claude Code subagents live in `.claude/agents/` (`disenador-figma`, `figma-a-codigo`); the `/disenar` skill in `.claude/skills/disenar/` orchestrates them. The Figma MCP server is configured in `.mcp.json`. Explanation for the team: `docs/agentes.md`; how to build one: `docs/como-crear-un-agente.md`.

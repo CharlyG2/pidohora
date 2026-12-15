@@ -41,6 +41,21 @@ export type Business = {
   professionals: Professional[];
   reviews: Review[];
   isNew?: boolean;
+  /** Solo negocios que vienen de la base de datos: su id interno (uuid) y sus reglas de reserva. */
+  dbId?: string;
+  rules?: BookingRules;
+};
+
+/** Reglas de reserva que define cada negocio (vienen de la base de datos). */
+export type BookingRules = {
+  /** Anticipación mínima para reservar, en minutos. */
+  minAdvanceMin: number;
+  /** Hasta cuántos días adelante se puede reservar. */
+  maxAdvanceDays: number;
+  /** Hasta cuántos minutos antes el cliente puede cancelar o mover. */
+  cancelWindowMin: number;
+  /** Si el negocio pide teléfono obligatorio. */
+  requirePhone: boolean;
 };
 
 export type Booking = {
@@ -62,7 +77,7 @@ export type Booking = {
   note?: string;
 };
 
-export type CategoryId = 'barberia' | 'peluqueria' | 'estetica' | 'unas' | 'salud' | 'masajes' | 'mascotas' | 'deporte';
+export type CategoryId = 'barberia' | 'peluqueria' | 'estetica' | 'unas' | 'salud' | 'masajes' | 'mascotas' | 'deporte' | 'otro';
 
 export const categories: { id: CategoryId; label: string; emoji: string }[] = [
   { id: 'barberia', label: 'Barbería', emoji: '💈' },
@@ -75,8 +90,11 @@ export const categories: { id: CategoryId; label: string; emoji: string }[] = [
   { id: 'deporte', label: 'Deporte', emoji: '🏋️' },
 ];
 
+/** Rubro "Otro" de la base de datos: no aparece en la lista de rubros para elegir, pero se puede mostrar. */
+export const otherCategory: { id: CategoryId; label: string; emoji: string } = { id: 'otro', label: 'Otros servicios', emoji: '📍' };
+
 export function categoryOf(id: CategoryId) {
-  return categories.find((c) => c.id === id)!;
+  return categories.find((c) => c.id === id) ?? otherCategory;
 }
 
 /** Servicios con los que parte un negocio nuevo según su rubro. */
@@ -107,9 +125,10 @@ export const templateServices: Record<CategoryId, Omit<Service, 'id'>[]> = {
     { name: 'Corte de pelo', durationMin: 60, price: 20000 },
   ],
   deporte: [{ name: 'Clase personalizada', durationMin: 60, price: 20000 }],
+  otro: [],
 };
 
-import { teamColors } from '@pidohora/tokens';
+import { teamColors } from '@pidohora/tokens/app-v3';
 export const proColors = teamColors;
 
 const weekdays = (open: number, close: number, saturday?: { open: number; close: number }): Hours => ({
@@ -245,8 +264,8 @@ export const seedBusinesses: Business[] = [
     category: 'salud',
     emoji: '🧠',
     comuna: 'Ñuñoa',
-    address: 'Online o en Ñuñoa',
-    description: 'Psicóloga clínica. Adultos y parejas. Sesiones online o presenciales.',
+    address: 'Av. Pedro de Valdivia 3474, Ñuñoa',
+    description: 'Psicóloga clínica. Adultos y parejas. Sesiones presenciales en Ñuñoa u online.',
     rating: 5.0,
     reviewsCount: 58,
     visits: 420,
