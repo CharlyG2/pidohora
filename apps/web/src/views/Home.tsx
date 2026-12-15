@@ -108,28 +108,31 @@ export default function Home() {
           </div>
         </Section>
 
-        <Section
-          title={nearSorted.length ? 'Cerca de ti' : `Los más cercanos a ${place.label}`}
-          sub={
-            chosen
-              ? place.source === 'gps'
-                ? `Cerca de ${place.label}, según tu ubicación actual.`
-                : `Cerca de ${place.label}, la comuna que elegiste.`
-              : `Cerca de ${place.label}. Elige tu comuna arriba para ver lo que tienes más cerca.`
-          }
-          action={
-            <Link className="link" href={href({ name: 'search', q: '', cat: '' })}>
-              Ver todos
-            </Link>
-          }
-        >
-          {nearSorted.length === 0 && <p className="note">Aún no hay lugares a menos de 8 km de {place.label}. Te mostramos los más cercanos.</p>}
-          <Rail label="lugares cerca">
-            {(nearSorted.length ? nearSorted : closest).map((b) => (
-              <BusinessCard key={b.id} b={b} />
-            ))}
-          </Rail>
-        </Section>
+        {/* Si todos los negocios ya salen en "Nuevos" u "Ofertas", esta sección quedaría vacía: no se muestra. */}
+        {rest.length > 0 && (
+          <Section
+            title={nearSorted.length ? 'Cerca de ti' : `Los más cercanos a ${place.label}`}
+            sub={
+              chosen
+                ? place.source === 'gps'
+                  ? `Cerca de ${place.label}, según tu ubicación actual.`
+                  : `Cerca de ${place.label}, la comuna que elegiste.`
+                : `Cerca de ${place.label}. Elige tu comuna arriba para ver lo que tienes más cerca.`
+            }
+            action={
+              <Link className="link" href={href({ name: 'search', q: '', cat: '' })}>
+                Ver todos
+              </Link>
+            }
+          >
+            {nearSorted.length === 0 && <p className="note">Aún no hay lugares a menos de 8 km de {place.label}. Te mostramos los más cercanos.</p>}
+            <Rail label="lugares cerca">
+              {(nearSorted.length ? nearSorted : closest).map((b) => (
+                <BusinessCard key={b.id} b={b} />
+              ))}
+            </Rail>
+          </Section>
+        )}
 
         {offers.length > 0 && (
           <Section title="Ofertas de la semana" sub="Descuentos que publican los negocios. Se aplican al reservar.">
