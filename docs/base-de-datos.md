@@ -13,6 +13,7 @@ una vez aplicados (para cambiar algo se agrega una migración nueva). Ver [ADR 0
 | `20261214190100_e2_reservas.sql` | Etapa 2: reserva de invitado, link secreto de gestión, avisos por correo, límite por correo y teléfono |
 | `20261214190200_e2_cuentas.sql` | Etapa 2: unir reservas de invitado a la cuenta y "Mis horas" |
 | `20261215120000_e2_link_detalle.sql` | Etapa 2: el link de gestión entrega también el profesional y los minutos que ocupa la reserva (para mover la hora) |
+| `20261215130000_e2_fichas_invitado.sql` | Etapa 2: cada ficha recuerda si la creó la persona como invitada (`created_by_guest`); solo esas se unen a una cuenta. Quita el permiso público de `rls_auto_enable()` |
 
 ## Cómo llega a Supabase
 
@@ -93,9 +94,16 @@ persona los acepta.
 
 **Cuentas (E2-4).** Si el invitado crea su cuenta en el mismo navegador, la sesión anónima se convierte en
 cuenta con el mismo id y sus reservas siguen ahí. Cuando una cuenta tiene el correo verificado, un trigger
-une a ella las fichas de invitado (sin cuenta o de sesión anónima) con ese correo en cualquier negocio; si
-ya tenía ficha en ese negocio, las reservas pasan a esa ficha. Nunca toca fichas de otra cuenta real.
+une a ella las fichas de invitado con ese correo en cualquier negocio; si ya tenía ficha en ese negocio,
+las reservas pasan a esa ficha. Nunca toca fichas de otra cuenta real.
 También se puede pedir a mano con `claim_guest_bookings()`.
+
+Solo se unen las fichas que **la propia persona creó reservando como invitada** (columna
+`customers.created_by_guest`, que calcula un disparador y nadie puede escribir desde la web). Las fichas que
+creó el negocio (recepción o reserva manual) nunca pasan a una cuenta por coincidir el correo: si recepción
+escribe mal un correo, un desconocido no puede ver esas horas ni el teléfono. Decisión de Charles, 15-12-2026 (H1).
+Cuando exista el inicio de sesión, la web debe llamar a `claim_guest_bookings()` después de cada inicio con
+correo verificado.
 
 **Mis horas (E2-8).** `my_bookings()` devuelve las reservas de la persona en todos los negocios, aunque el
 negocio se haya despublicado o archivado, sin datos de otras personas ni notas internas.
@@ -119,10 +127,15 @@ Estado verificado el 15-12-2026: los tres ajustes están activos (sin captcha, S
 3. **Authentication → Sign In / Providers → Email → Confirm email:** debe quedar **encendido**. Si se
    apaga, cualquiera podría crear una cuenta con un correo ajeno y recibir las reservas de invitado de ese correo.
 
+**`public.rls_auto_enable()`** no es nuestra: la crea Supabase con la opción del panel que activa RLS solo en
+cada tabla nueva (disparador de eventos `ensure_rls`). Por eso no aparece en las migraciones anteriores. Venía con
+permiso de ejecución para cualquiera; la migración `20261215130000` se lo quita a `anon` y `authenticated`. El
+disparador sigue funcionando igual.
+
 ## Pruebas
 
 `scripts/test-db.sh` crea una base de datos temporal en un PostgreSQL normal, imita lo mínimo de
-Supabase (`supabase/tests/00_supabase_local.sql`), aplica las migraciones y corre 134 verificaciones: `supabase/tests/10_pruebas.sql` (aislamiento entre
+Supabase (`supabase/tests/00_supabase_local.sql`), aplica las migraciones y corre 140 verificaciones: `supabase/tests/10_pruebas.sql` (aislamiento entre
 negocios, lo que ve el público, reglas de reserva, mover, cancelar, roles), `supabase/tests/20_etapa2.sql`
 (cada criterio de E2-1 a E2-10, incluido lo que no debe pasar) y dos reservas simultáneas a la misma hora.
 Antes de las migraciones de la Etapa 2 carga datos "antiguos" (`05_datos_antes_de_etapa2.sql`) para
