@@ -118,6 +118,7 @@ function Footer({ isDemo }: { isDemo: boolean }) {
           <p className="eyebrow">PidoHora</p>
           <Link href={href({ name: 'contact' })}>Contacto</Link>
           <Link href={href({ name: 'privacy' })}>Privacidad</Link>
+          <Link href={href({ name: 'terms' })}>Términos</Link>
           <span className="muted">Santiago, Chile</span>
         </div>
       </div>

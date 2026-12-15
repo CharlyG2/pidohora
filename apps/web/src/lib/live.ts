@@ -94,7 +94,7 @@ export function createBookingArgs(b: NewBooking) {
 
 /** Crea la reserva. El precio y la hora de término los calcula la base de datos. Devuelve el código del link. */
 export async function createBooking(b: NewBooking): Promise<{ bookingId: string; token: string }> {
-  if (!b.acceptPrivacy) throw new LiveError('Para reservar, acepta el tratamiento de tus datos.');
+  if (!b.acceptPrivacy) throw new LiveError('Para reservar, acepta los Términos y la Política de Privacidad.');
   const { data, error } = await db().rpc('create_booking', createBookingArgs(b));
   if (error) fail(error, 'No pudimos guardar tu reserva. Intenta de nuevo.');
   const row = (data as { booking_id: string; manage_token: string }[])[0];

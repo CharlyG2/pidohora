@@ -251,16 +251,21 @@ export default function BookingPage({ id, service }: { id: string; service?: str
               <label className="check privacy-check">
                 <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} aria-describedby="bk-privacy-help" />
                 <span>
-                  Acepto que PidoHora y {b.name} usen mis datos para gestionar esta reserva, según la{' '}
+                  {/* Texto decidido por Charles (15-12-2026). Los enlaces abren otra pestaña para no perder lo escrito. */}
+                  Acepto los{' '}
+                  <Link href={href({ name: 'terms' })} target="_blank" rel="noopener">
+                    Términos
+                  </Link>{' '}
+                  y la{' '}
                   <Link href={href({ name: 'privacy' })} target="_blank" rel="noopener">
-                    política de privacidad
+                    Política de Privacidad
                   </Link>
                   .
                 </span>
               </label>
               {tried && !privacy && (
                 <span id="bk-privacy-help" className="help err">
-                  Para reservar, acepta el tratamiento de tus datos.
+                  Para reservar, acepta los Términos y la Política de Privacidad.
                 </span>
               )}
             </div>
