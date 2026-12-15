@@ -50,6 +50,8 @@ export function Turnstile({ onToken, onError }: { onToken: (token: string | null
         id = t.render(box.current, {
           sitekey: TURNSTILE_SITE_KEY,
           language: 'es',
+          // La web es siempre clara: sin esto, el captcha sale oscuro si el computador usa modo oscuro.
+          theme: 'light',
           callback: (token: string) => cb.current.onToken(token),
           'expired-callback': () => cb.current.onToken(null),
           'error-callback': () => {
