@@ -1,4 +1,4 @@
-# Web app de PidoHora (Next.js) — Etapa 1
+# Web app de PidoHora (Next.js) — Etapas 1 y 2
 
 Plan aprobado en [ADR 0006](decisiones/0006-prioridad-web-app.md). La web vive en `apps/web/` y usa
 Next.js 16 (App Router). Antes de tocar código de Next.js, leer la guía de la versión instalada en
@@ -11,8 +11,10 @@ Next.js 16 (App Router). Antes de tocar código de Next.js, leer la guía de la 
 | `/` | Inicio: buscador, rubros, recomendados cerca | Al publicar |
 | `/buscar/?q=…&cat=…` | Búsqueda con filtros | En el navegador (depende de lo escrito) |
 | `/negocio/<slug>/` | Ficha pública del negocio, para Google | Al publicar, una por negocio publicado |
-| `/reservar/<slug>/` | Reserva (aún de prueba, se guarda en el navegador) | En el navegador; Google no la indexa |
-| `/mis-horas/` | Horas reservadas en este navegador | En el navegador; Google no la indexa |
+| `/reservar/<slug>/` | Reserva de invitado en Supabase, con captcha | En el navegador; Google no la indexa |
+| `/mis-horas/` | Horas de la persona de este navegador (`my_bookings`) | En el navegador; Google no la indexa |
+| `/mi-reserva/#<código>` | Ver, cambiar o cancelar una reserva con su link secreto | En el navegador; Google no la indexa |
+| `/contacto/` | Correo de contacto (hola@pidohora.cl) | Al publicar |
 | `/negocios/` | Página comercial para negocios | Al publicar |
 | `/sitemap.xml`, `/robots.txt` | Mapa del sitio y reglas para buscadores | Al publicar |
 
@@ -30,11 +32,44 @@ de estrellas solo se publica si hay reseñas reales.
 - Sin esas variables usa los datos de ejemplo de `@pidohora/core` y el pie de página lo avisa.
 - `src/lib/supabase-map.ts` traduce la base al formato de la web, sin inventar reseñas ni notas.
 
-Hoy la base de desarrollo no tiene negocios publicados, así que la web se publica con los datos de ejemplo
-hasta que existan negocios reales (Etapa 2 y 3). Un negocio nuevo aparece en la próxima publicación de la web;
+Desde el 15-12-2026 la base de desarrollo (Pidohora-dev) tiene cargados los 10 negocios de ejemplo
+(`supabase/demo/negocios-de-ejemplo.sql`, ver docs/base-de-datos.md) para probar reservas reales. Con
+`NEXT_PUBLIC_SAMPLE_BUSINESSES=1` el pie de página sigue avisando que son de ejemplo. Un negocio nuevo aparece en la próxima publicación de la web;
 cuando haya registro de negocios se pasará a generar su página al momento (Vercel).
 
 Nunca va en la web la llave `service_role` ni ninguna llave secreta (la revisión automática lo verifica).
+
+## Reservas (Etapa 2, conectadas a Supabase)
+
+Todo lo que pasa en el navegador está en `src/lib/live.ts` (cliente `@supabase/supabase-js` con la llave pública):
+
+1. **Horas libres:** `busy_intervals` entrega lo ocupado (sin datos de clientes) y `src/slots.ts` calcula las
+   horas libres con el horario del negocio, su anticipación mínima y días máximos. La base vuelve a revisar todo al guardar.
+2. **Reservar sin cuenta:** nombre y correo obligatorios, teléfono opcional (obligatorio si el negocio lo pide).
+   Si el navegador no tiene sesión, se muestra el captcha de Cloudflare Turnstile (`src/turnstile.tsx`) y se abre
+   una sesión de invitado (`signInAnonymously` con el código del captcha; Supabase la rechaza sin captcha válido).
+   Luego `create_booking` guarda la reserva; el precio lo calcula la base.
+3. **Link de gestión:** la pantalla final muestra `…/mi-reserva/#<código>` para copiar. El código va después de
+   `#`, así el navegador nunca lo envía a un servidor. Por ahora no se envían correos (falta la Edge Function).
+4. **Mis horas:** `my_bookings` con la sesión de este navegador; cancelar usa `cancel_booking`.
+5. Errores de la base (`PH001`–`PH006`) se muestran con su mensaje en español; cualquier otro, con un mensaje general.
+
+Sin las variables de Supabase, la página de reserva avisa que las reservas no están activas (ya no hay modo
+"reserva guardada en el navegador").
+
+Limitación conocida: las horas se muestran en la hora del dispositivo. Para alguien en Chile coincide con la del
+negocio; desde otra zona horaria la base rechaza horas fuera del horario (`PH003`).
+
+### Lo que se borró o cambió al conectar Supabase (15-12-2026)
+
+- Reservas, nombre y teléfono guardados en el navegador (`localStorage`): eliminados. Al abrir la web se borran
+  los que hubiera de versiones anteriores; solo queda guardada la comuna o ubicación elegida.
+- Horas ocupadas de ejemplo (`sampleBookings`) en la web: ya no se usan (siguen en `@pidohora/core` para la app en pausa).
+- Opción "Pagar ahora con Webpay" (era de prueba, no cobraba): eliminada; los abonos online llegan después con su propio flujo.
+- Descuentos de ofertas en el resumen de la reserva: eliminados, porque la base no los cobra. Las ofertas de
+  ejemplo (`promoOf` en `src/state.ts`) solo se muestran en negocios de ejemplo sin base de datos.
+- Texto "si pagaste en línea, te devolvemos el dinero" al cancelar: eliminado (no hay pagos).
+- Campo "WhatsApp" obligatorio: reemplazado por correo obligatorio y teléfono opcional (decisión del 14-12-2026).
 
 ## Comandos
 
@@ -48,6 +83,10 @@ npm test -w @pidohora/web           # pruebas de la web (Supabase → web, ficha
 ## Publicar
 
 - **Vercel** (destino aprobado, ADR 0003): carpeta raíz `apps/web`, comando `npm run build`. Variables:
-  `NEXT_PUBLIC_SITE_URL` (dirección pública) y, cuando haya negocios reales, las dos de Supabase.
+  `NEXT_PUBLIC_SITE_URL` (dirección pública), las dos de Supabase y, mientras los negocios sean de ejemplo,
+  `NEXT_PUBLIC_SAMPLE_BUSINESSES=1`. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` es opcional (por defecto, la llave pública
+  del widget de PidoHora, válida en charlyg2.github.io y pidohora.cl).
+- **Valores de Pidohora-dev** (todos públicos): `NEXT_PUBLIC_SUPABASE_URL=https://mtubpeyxkckqhpboopwq.supabase.co`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ymykzI37LZM8QTXHINU4cA_-cWkD1yL`.
 - **GitHub Pages** (vista previa): `STATIC_EXPORT=1 BASE_PATH=/pidohora` genera `apps/web/out/`, que se
   copia a la rama `gh-pages` conservando la carpeta `app/` (demo de la app en pausa).

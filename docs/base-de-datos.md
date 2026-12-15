@@ -12,6 +12,7 @@ una vez aplicados (para cambiar algo se agrega una migración nueva). Ver [ADR 0
 | `20261214190000_e2_negocios_y_clientes.sql` | Etapa 2: archivar negocios, sin plan pagado, teléfono en formato único, notas internas aparte, consentimientos |
 | `20261214190100_e2_reservas.sql` | Etapa 2: reserva de invitado, link secreto de gestión, avisos por correo, límite por correo y teléfono |
 | `20261214190200_e2_cuentas.sql` | Etapa 2: unir reservas de invitado a la cuenta y "Mis horas" |
+| `20261215120000_e2_link_detalle.sql` | Etapa 2: el link de gestión entrega también el profesional y los minutos que ocupa la reserva (para mover la hora) |
 
 ## Cómo llega a Supabase
 
@@ -101,7 +102,16 @@ negocio se haya despublicado o archivado, sin datos de otras personas ni notas i
 
 **Plan (E2-10).** `create_business` ya no crea suscripción y el plan "base" de $5.990 quedó inactivo.
 
+### Negocios de ejemplo en desarrollo
+
+`supabase/demo/negocios-de-ejemplo.sql` carga en Pidohora-dev los 10 negocios de ejemplo de `@pidohora/core`
+(sucursal, horario, servicios, equipo; cada profesional atiende en el horario del negocio). **No es una
+migración** y nunca va a producción. Se puede correr más de una vez. Se regenera con
+`node --experimental-strip-types scripts/negocios-de-ejemplo.mjs`. Cargado en Pidohora-dev el 15-12-2026.
+
 ### Ajustes que se hacen en el panel de Supabase (no son migraciones)
+
+Estado verificado el 15-12-2026: los tres ajustes están activos (sin captcha, Supabase rechaza la sesión).
 
 1. **Authentication → Sign In / Providers → Allow anonymous sign-ins:** encender.
 2. **Authentication → Attack Protection → Enable Captcha protection:** encender, con Cloudflare Turnstile
@@ -128,5 +138,4 @@ PGUSER=postgres scripts/test-db.sh
 - Programar `private.expire_pending_bookings()` cada 5 minutos con pg_cron cuando existan pagos (Fase 2).
 - Motor de horas libres para mostrar en la app y la web (Fase 1), sobre `busy_intervals` y los horarios.
 - Edge Function que envía los correos de `notifications` (con `issue_booking_manage_token` para el link).
-- Conectar la web a estas funciones (reserva de invitado con captcha, página del link, "Mis horas").
 - Una forma de que el cliente retire su permiso de WhatsApp o promociones.

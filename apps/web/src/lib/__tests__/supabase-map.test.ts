@@ -8,6 +8,10 @@ const row: DbBusiness = {
   category: 'barberia',
   description: 'Cortes y barba.',
   phone: '+56 9 1234 5678',
+  min_advance_minutes: 60,
+  max_advance_days: 30,
+  cancellation_window_minutes: 120,
+  require_customer_phone: true,
   branches: [
     {
       address: 'Av. Siempre Viva 123',
@@ -49,6 +53,12 @@ describe('Supabase → web', () => {
     expect(b.services.map((s) => s.name)).toEqual(['Corte', 'Barba']);
     expect(b.professionals.map((p) => p.name)).toEqual(['Ana']);
     expect(b.comuna).toBe('Ñuñoa');
+  });
+
+  it('guarda el id interno y las reglas de reserva del negocio', () => {
+    const b = toBusiness(row);
+    expect(b.dbId).toBe(row.id);
+    expect(b.rules).toEqual({ minAdvanceMin: 60, maxAdvanceDays: 30, cancelWindowMin: 120, requirePhone: true });
   });
 
   it('no inventa reseñas ni notas para negocios reales', () => {
