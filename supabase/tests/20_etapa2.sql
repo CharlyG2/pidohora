@@ -341,17 +341,39 @@ select tests.act_as('e0000000-0000-0000-0000-000000000001');
 select tests.check((select count(*) from public.my_bookings()) = 2, 'E2-4 la reserva de invitado pasó a la ficha que ya tenía la cuenta');
 rollback;
 
--- Recepción anotó a alguien sin cuenta; esa persona se registra después con el correo ya verificado.
+-- H1 (15 dic): recepción anotó a alguien con el correo X, y aparte una persona invitada reservó con
+-- ese mismo correo. Quien verifica X recibe solo la ficha que creó como invitada, nunca la de recepción.
 begin;
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select public.create_booking(tests.biz(), tests.staff('Ana'), array[tests.service('Corte')], tests.wk2('18:00'), 'Cliente Sin Cuenta', null, 'SinCuenta@prueba.test', '', 'manual');
 commit;
+begin;
+select tests.act_as_guest('d0000000-0000-0000-0000-000000000008');
+select public.create_booking(tests.biz(), tests.staff('Beto'), array[tests.service('Corte')], tests.wk2('18:00'), 'Invitada Con Correo X', null, 'sincuenta@prueba.test');
+commit;
+select tests.check((select not created_by_guest from public.customers where full_name = 'Cliente Sin Cuenta')
+               and (select created_by_guest from public.customers where full_name = 'Invitada Con Correo X'),
+  'H1 cada ficha recuerda si la creó el negocio o la persona como invitada');
+begin;
+select tests.act_as('a0000000-0000-0000-0000-000000000002');
+select tests.expect_error($$insert into public.customers (business_id, full_name, email, created_by_guest) values (tests.biz(), 'Falsa', 'x@prueba.test', true)$$,
+  '42501', 'H1 el negocio no puede marcar una ficha como creada por un invitado');
+rollback;
 insert into auth.users (id, email, email_confirmed_at) values ('e0000000-0000-0000-0000-000000000003', 'sincuenta@PRUEBA.test', now());
+select tests.check((select user_id from public.customers where full_name = 'Cliente Sin Cuenta') is null,
+  'H1 al verificar el correo X, la ficha que creó recepción con X no pasa a la cuenta');
+select tests.check((select user_id from public.customers where full_name = 'Invitada Con Correo X') = 'e0000000-0000-0000-0000-000000000003',
+  'H1 al verificar el correo X, la ficha que la persona creó como invitada sí pasa a la cuenta (sin importar mayúsculas)');
 begin;
 select tests.act_as('e0000000-0000-0000-0000-000000000003');
-select tests.check((select count(*) from public.my_bookings()) = 1 and (select count(*) from public.customers) = 1,
-  'E2-4 al verificar, la ficha de invitado de un negocio pasa a la cuenta (sin importar mayúsculas)');
-rollback;
+select tests.check((select count(*) from public.my_bookings()) = 1 and (select count(*) from public.customers) = 1
+               and (select bool_and(full_name = 'Invitada Con Correo X') from public.customers),
+  'H1 la cuenta ve solo su reserva de invitado, no la que anotó recepción');
+select tests.check(public.claim_guest_bookings() = 0,
+  'H1 llamar a claim_guest_bookings() no encuentra nada más que unir (la ficha de recepción no cuenta)');
+commit;
+select tests.check((select user_id from public.customers where full_name = 'Cliente Sin Cuenta') is null,
+  'H1 la ficha de recepción sigue sin cuenta después de claim_guest_bookings()');
 
 -- El invitado crea su cuenta en el mismo navegador: la sesión anónima se convierte (mismo usuario).
 update auth.users set is_anonymous = false, email = 'invitada@prueba.test', email_confirmed_at = now()

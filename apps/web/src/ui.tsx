@@ -77,21 +77,45 @@ export function BusinessCard({ b, compact }: { b: Business; compact?: boolean })
   );
 }
 
-/** Fila horizontal con desplazamiento (como en AgendaPro) y flechas en computador. */
+/** Fila horizontal con desplazamiento (como en AgendaPro) y flechas en computador.
+ *  Cada flecha solo aparece si hay más tarjetas hacia ese lado (si todas caben, no se ve ninguna). */
 export function Rail({ children, label }: { children: ReactNode; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [can, setCan] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      // 8 px de margen: el carrusel tiene 4 px de relleno y el ajuste a cada tarjeta puede dejarlo ahí.
+      const next = { left: el.scrollLeft > 8, right: el.scrollLeft < max - 8 };
+      setCan((cur) => (cur.left === next.left && cur.right === next.right ? cur : next));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+    };
+  }, [children]);
   const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <div className="rail-wrap">
-      <button type="button" className="rail-btn left" onClick={() => scroll(-1)} aria-label={`Ver anteriores: ${label}`}>
-        <Icon name="back" />
-      </button>
+      {can.left && (
+        <button type="button" className="rail-btn left" onClick={() => scroll(-1)} aria-label={`Ver anteriores: ${label}`}>
+          <Icon name="back" />
+        </button>
+      )}
       <div className="rail" ref={ref}>
         {children}
       </div>
-      <button type="button" className="rail-btn right" onClick={() => scroll(1)} aria-label={`Ver más: ${label}`}>
-        <Icon name="chevron" />
-      </button>
+      {can.right && (
+        <button type="button" className="rail-btn right" onClick={() => scroll(1)} aria-label={`Ver más: ${label}`}>
+          <Icon name="chevron" />
+        </button>
+      )}
     </div>
   );
 }
