@@ -1,7 +1,7 @@
 1:"$Sreact.fragment"
 4:"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js"
-5:"/pidohora/_next/static/chunks/3wj4qkf450vbj.js"
-6:"/pidohora/_next/static/chunks/3rr19qem8jxrh.js"
+5:"/pidohora/_next/static/chunks/0j33jzxzcosp4.js"
+6:"/pidohora/_next/static/chunks/1uz-lyeldocz0.js"
 7:I[39756,["$4","$5","$6"],"default"]
 8:I[37457,["$4","$5","$6"],"default"]
 d:I[97367,["$4","$5","$6"],"OutletBoundary"]
@@ -11,12 +11,12 @@ e:"$Sreact.suspense"
 13:"MetadataBoundary"
 14:I[97367,["$4","$5","$6"],"$13"]
 16:I[68027,["$4","$5","$6"],"default",1]
-:HL["/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","style"]
+:HL["/pidohora/_next/static/chunks/3qhk533bo9emr.css","style"]
 9:X
 b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/pidohora/_next/static/chunks/0b4beohw84znq.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
 a:[["children",{"s":{"n":"slug","t":"d","k":"estetica-luna","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
 3:[["children",{"s":"negocio","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
-0:{"P":null,"c":["","negocio","estetica-luna",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/3wj4qkf450vbj.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/pidohora/_next/static/chunks/3rr19qem8jxrh.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"_1K3iObiXzXEQD5RF7CCu"}
+0:{"P":null,"c":["","negocio","estetica-luna",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/3qhk533bo9emr.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/0j33jzxzcosp4.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/pidohora/_next/static/chunks/1uz-lyeldocz0.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/3qhk533bo9emr.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"i8X_3it2eMhTEQ_1Ty2ih"}
 18:I[16196,["$4","$5","$6"],"Shell"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
 9:C
