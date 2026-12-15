@@ -3,7 +3,8 @@
 // Modelo aprobado por Charles (2026-12-01):
 // - Agenda, página de reservas y avisos por correo y calendario: gratis, sin mensualidad.
 // - WhatsApp automático: se paga por uso, al costo de Meta + 20 % visible (15 % en el paquete anual), más IVA.
-// - Abonos online: 1 % visible por cada abono.
+// - Abonos online: en el piloto PidoHora NO cobra comisión (decisión de Charles, 15-12-2026); solo se paga la
+//   del medio de pago, a costo. Si algún día se cobra, se avisa con 90 días (sección 9 de /terminos).
 //
 // Si Meta cambia su tarifa, basta con cambiar META_COST_PER_MESSAGE_CLP: todos los precios de la web
 // (paquetes, precio por mensaje, boleta de ejemplo y textos) se recalculan solos.
@@ -32,8 +33,11 @@ export const PIDOHORA_MARGIN = 0.2;
 /** Margen visible en el paquete anual. */
 export const PIDOHORA_MARGIN_ANNUAL = 0.15;
 
-/** Comisión visible de PidoHora por cada abono pagado online. */
-export const ONLINE_DEPOSIT_FEE = 0.01;
+/**
+ * Comisión de PidoHora por cada abono pagado online. En el piloto es 0 (sin comisión) y la web no la muestra.
+ * Antes era 1 %; se dejó la constante para no rehacer el cálculo si cambia la decisión.
+ */
+export const ONLINE_DEPOSIT_FEE = 0;
 
 /**
  * Comisión del medio de pago (procesador) por cada abono, cobrada a costo, sin margen de PidoHora.

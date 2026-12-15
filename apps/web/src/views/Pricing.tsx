@@ -9,10 +9,7 @@ import {
   MESSAGE_PACKS,
   META_PRICE_CHANGE_NOTICE_DAYS,
   MIN_PACK,
-  EXAMPLE_DEPOSIT_CLP,
-  ONLINE_DEPOSIT_FEE,
   PAYMENT_PROCESSOR_FEE,
-  depositFees,
   marketingPricePerMessage,
   marketingReceiptFor,
   PIDOHORA_MARGIN,
@@ -31,13 +28,7 @@ import { href } from '../state';
 const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
 const MARGIN = formatPercent(PIDOHORA_MARGIN);
 const MARGIN_ANNUAL = formatPercent(PIDOHORA_MARGIN_ANNUAL);
-const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
 const PROCESSOR_FEE = PAYMENT_PROCESSOR_FEE == null ? 'por confirmar' : formatPercent(PAYMENT_PROCESSOR_FEE);
-const DEPOSIT_EXAMPLE = depositFees(EXAMPLE_DEPOSIT_CLP);
-const DEPOSIT_EXAMPLE_TEXT =
-  `En un abono de ${formatCLP(EXAMPLE_DEPOSIT_CLP)} pagas ` +
-  (DEPOSIT_EXAMPLE.processor == null ? 'la comisión del medio de pago (por confirmar)' : `${formatCLP(DEPOSIT_EXAMPLE.processor)} al medio de pago`) +
-  ` y ${formatCLP(DEPOSIT_EXAMPLE.pidohora)} a PidoHora.`;
 const MARKETING_PER_MESSAGE = formatCLP(marketingPricePerMessage());
 const MARKETING_EXAMPLE_CLIENTS = 120;
 const NOTICE = `te avisamos con ${META_PRICE_CHANGE_NOTICE_DAYS} días de anticipación`;
@@ -65,7 +56,6 @@ const FREE_VS_PAID: { icon: IconName; what: string; detail: string; price: strin
     price: PAYMENT_PROCESSOR_FEE == null ? 'A costo · % por confirmar' : `${PROCESSOR_FEE} a costo`,
     free: false,
   },
-  { icon: 'card', what: 'Abonos online: PidoHora', detail: DEPOSIT_EXAMPLE_TEXT, price: `${DEPOSIT_FEE} por abono`, free: false },
   { icon: 'tag', what: 'Crear promociones y enviarlas por correo', detail: 'Publica ofertas en PidoHora y avísales a tus clientes.', price: 'Gratis', free: true },
   {
     icon: 'whatsapp',
