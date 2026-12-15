@@ -5,7 +5,7 @@ import { categoryOf } from '@pidohora/core/data';
 import { formatDistance } from '@pidohora/core/location';
 import { formatCLP, formatDuration } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { href, promos, useBusiness, useBusinesses, useDistance, useToday } from '../state';
+import { href, promoOf, useBusiness, useBusinesses, useDistance, useToday } from '../state';
 import { ButtonLink } from '../ds';
 import { BusinessCard, Empty, minPrice, Photo, Rating } from '../ui';
 
@@ -33,7 +33,7 @@ export default function BusinessPage({ id }: { id: string }) {
     );
   }
   const km = distance(b);
-  const promo = promos[b.id];
+  const promo = promoOf(b);
   const today = now ? now.getDay() : -1;
   const similar = businesses.filter((x) => x.id !== b.id && x.category === b.category).concat(businesses.filter((x) => x.id !== b.id && x.category !== b.category)).slice(0, 4);
 

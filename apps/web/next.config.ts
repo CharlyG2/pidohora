@@ -16,6 +16,8 @@ const config: NextConfig = {
   // Los paquetes del monorepo se usan como código TypeScript directo.
   transpilePackages: ['@pidohora/core', '@pidohora/tokens'],
   poweredByHeader: false,
+  // Para armar links completos (por ejemplo el link de gestión de una reserva) bajo GitHub Pages.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath ?? '' },
   trailingSlash: true,
   reactStrictMode: true,
   ...(isStatic

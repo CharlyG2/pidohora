@@ -142,7 +142,7 @@ select tests.check((select count(*) from public.booking_access_tokens t join tes
 
 begin;
 select tests.act_as(null); -- sin sesión
-select tests.check((select staff_name = 'Beto' and services = array['Corte'] and status = 'confirmed' and business_name = 'Barbería Prueba A'
+select tests.check((select staff_name = 'Beto' and staff_id = tests.staff('Beto') and blocked_minutes = 30 and services = array['Corte'] and status = 'confirmed' and business_name = 'Barbería Prueba A'
                     from public.get_booking_by_token((select token from tests.tokens where who = 'g1'))),
   'E2-3 con el link se ve la reserva sin iniciar sesión');
 select tests.check((select count(*) from public.get_booking_by_token((select token from tests.tokens where who = 'g1'))) = 1,
