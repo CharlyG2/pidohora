@@ -37,6 +37,7 @@ export default function BookingPage({ id, service }: { id: string; service?: str
   const [captchaFailed, setCaptchaFailed] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [privacy, setPrivacy] = useState(false);
 
   const loadBusy = useCallback(async () => {
     if (!b?.dbId || !BOOKINGS_ENABLED) return;
@@ -94,7 +95,7 @@ export default function BookingPage({ id, service }: { id: string; service?: str
   const emailOk = emailLooksOk(email);
   const phoneOk = phoneLooksOk(phone) && (!requirePhone || phone.trim() !== '');
   const captchaOk = session === true || !!captcha;
-  const ready = services.length > 0 && !!slot && nameOk && emailOk && phoneOk && captchaOk;
+  const ready = services.length > 0 && !!slot && nameOk && emailOk && phoneOk && privacy && captchaOk;
 
   const toggle = (sid: string) => {
     setSelected((cur) => (cur.includes(sid) ? cur.filter((x) => x !== sid) : [...cur, sid]));
@@ -119,6 +120,7 @@ export default function BookingPage({ id, service }: { id: string; service?: str
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
+        acceptPrivacy: privacy,
       });
       notifyBookingsChanged();
       setDone({ token, slot, services: services.map((s) => s.name), total });
@@ -244,6 +246,23 @@ export default function BookingPage({ id, service }: { id: string; service?: str
                   <span className="help">Sirve para que el negocio te ubique si algo cambia.</span>
                 )}
               </div>
+            </div>
+            <div className={'field privacy-field' + (tried && !privacy ? ' err' : '')}>
+              <label className="check privacy-check">
+                <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} aria-describedby="bk-privacy-help" />
+                <span>
+                  Acepto que PidoHora y {b.name} usen mis datos para gestionar esta reserva, según la{' '}
+                  <Link href={href({ name: 'privacy' })} target="_blank" rel="noopener">
+                    política de privacidad
+                  </Link>
+                  .
+                </span>
+              </label>
+              {tried && !privacy && (
+                <span id="bk-privacy-help" className="help err">
+                  Para reservar, acepta el tratamiento de tus datos.
+                </span>
+              )}
             </div>
             {session === false && (
               <div className={'captcha-wrap' + (tried && !captchaOk ? ' err' : '')}>

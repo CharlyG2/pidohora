@@ -105,6 +105,16 @@ img, svg { display: block; }
 .field-error { display: inline-flex; align-items: center; gap: 4px; color: var(--error); font-weight: 600; }
 .check { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; padding: 4px 0; }
 .check input { width: 18px; height: 18px; accent-color: var(--accion); }
+.privacy-field { margin-top: 14px; }
+.check.privacy-check { align-items: flex-start; font-weight: 500; font-size: 14px; line-height: 1.45; }
+.privacy-check input { flex: none; margin-top: 1px; }
+.privacy-check a { color: var(--texto-link); font-weight: 700; text-decoration: underline; }
+/* Página de privacidad */
+.legal { display: flex; flex-direction: column; gap: 22px; }
+.legal section { display: flex; flex-direction: column; gap: 8px; }
+.legal ul { padding-left: 20px; list-style: disc; display: flex; flex-direction: column; gap: 4px; }
+.legal a { color: var(--texto-link); font-weight: 700; text-decoration: underline; }
+.legal-note { margin-top: 12px; background: var(--fondo); border-radius: var(--r-md); padding: 12px 14px; }
 
 .avatar { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--oscuro); color: var(--texto-sobre-oscuro); font-weight: 800; font-size: 20px; flex: none; }
 .avatar.sm { width: 34px; height: 34px; font-size: 14px; background: var(--accion-suave); color: var(--sobre-accion-suave); }

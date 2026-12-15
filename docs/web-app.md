@@ -15,6 +15,7 @@ Next.js 16 (App Router). Antes de tocar código de Next.js, leer la guía de la 
 | `/mis-horas/` | Horas de la persona de este navegador (`my_bookings`) | En el navegador; Google no la indexa |
 | `/mi-reserva/#<código>` | Ver, cambiar o cancelar una reserva con su link secreto | En el navegador; Google no la indexa |
 | `/contacto/` | Correo de contacto (hola@pidohora.cl) | Al publicar |
+| `/privacidad/` | Privacidad y tratamiento de datos (texto provisional; el final lo define Charles con un abogado) | Al publicar |
 | `/negocios/` | Página comercial para negocios | Al publicar |
 | `/sitemap.xml`, `/robots.txt` | Mapa del sitio y reglas para buscadores | Al publicar |
 
@@ -48,7 +49,10 @@ Todo lo que pasa en el navegador está en `src/lib/live.ts` (cliente `@supabase/
 2. **Reservar sin cuenta:** nombre y correo obligatorios, teléfono opcional (obligatorio si el negocio lo pide).
    Si el navegador no tiene sesión, se muestra el captcha de Cloudflare Turnstile (`src/turnstile.tsx`) y se abre
    una sesión de invitado (`signInAnonymously` con el código del captcha; Supabase la rechaza sin captcha válido).
-   Luego `create_booking` guarda la reserva; el precio lo calcula la base.
+   Antes, la persona debe marcar la casilla de tratamiento de datos (enlaza a `/privacidad/` en otra pestaña);
+   sin ella no se puede confirmar. Es la única casilla de este tipo en la web.
+   Luego `create_booking` guarda la reserva con `p_accept_privacy = true` (la base anota la fecha en
+   `customers.privacy_accepted_at`); el precio lo calcula la base.
 3. **Link de gestión:** la pantalla final muestra `…/mi-reserva/#<código>` para copiar. El código va después de
    `#`, así el navegador nunca lo envía a un servidor. Por ahora no se envían correos (falta la Edge Function).
 4. **Mis horas:** `my_bookings` con la sesión de este navegador; cancelar usa `cancel_booking`.
