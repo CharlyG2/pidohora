@@ -41,6 +41,21 @@ export type Business = {
   professionals: Professional[];
   reviews: Review[];
   isNew?: boolean;
+  /** Solo negocios que vienen de la base de datos: su id interno (uuid) y sus reglas de reserva. */
+  dbId?: string;
+  rules?: BookingRules;
+};
+
+/** Reglas de reserva que define cada negocio (vienen de la base de datos). */
+export type BookingRules = {
+  /** Anticipación mínima para reservar, en minutos. */
+  minAdvanceMin: number;
+  /** Hasta cuántos días adelante se puede reservar. */
+  maxAdvanceDays: number;
+  /** Hasta cuántos minutos antes el cliente puede cancelar o mover. */
+  cancelWindowMin: number;
+  /** Si el negocio pide teléfono obligatorio. */
+  requirePhone: boolean;
 };
 
 export type Booking = {
@@ -249,8 +264,8 @@ export const seedBusinesses: Business[] = [
     category: 'salud',
     emoji: '🧠',
     comuna: 'Ñuñoa',
-    address: 'Online o en Ñuñoa',
-    description: 'Psicóloga clínica. Adultos y parejas. Sesiones online o presenciales.',
+    address: 'Av. Pedro de Valdivia 3474, Ñuñoa',
+    description: 'Psicóloga clínica. Adultos y parejas. Sesiones presenciales en Ñuñoa u online.',
     rating: 5.0,
     reviewsCount: 58,
     visits: 420,

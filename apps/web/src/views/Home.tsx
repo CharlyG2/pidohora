@@ -2,12 +2,39 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { categories } from '@pidohora/core/data';
+import { categories, categoryOf, type Business } from '@pidohora/core/data';
+import { formatDistance } from '@pidohora/core/location';
 import { softTints } from '@pidohora/tokens';
-import { APP_URL, LocationButton } from '../shell';
+import { LocationButton } from '../shell';
 import { categoryIcon, Icon } from '../icons';
-import { href, useBusinesses, useGo, isNear, promos, useDistance, usePlace } from '../state';
-import { BusinessCard, Photo, Rail, Section } from '../ui';
+import { href, useBusinesses, useGo, isNear, promoOf, useDistance, usePlace } from '../state';
+import { BusinessCard, Photo, Rail, Rating, Section, minPrice } from '../ui';
+
+/** Tarjeta ancha para "Nuevos": foto al lado y el negocio como protagonista (distinta de la de "Cerca de ti"). */
+function NewBusinessCard({ b, km }: { b: Business; km: number }) {
+  return (
+    <Link className="new-card" href={href({ name: 'business', id: b.id })}>
+      <Photo b={b} className="new-card-photo">
+        <span className="badge new">Nuevo</span>
+      </Photo>
+      <div className="new-card-body">
+        <p className="bcard-cat">{categoryOf(b.category).label}</p>
+        <h3 className="h2">{b.name}</h3>
+        <p className="muted small">
+          {b.comuna}
+          {Number.isFinite(km) ? `, ${formatDistance(km)}` : ''}
+        </p>
+        <Rating b={b} />
+        {b.services.length > 0 && (
+          <p className="bcard-price">
+            Desde <b>{'$' + minPrice(b).toLocaleString('es-CL')}</b>
+          </p>
+        )}
+        <span className="link">Ver horas disponibles</span>
+      </div>
+    </Link>
+  );
+}
 
 const POPULAR = ['Corte de pelo', 'Manicure', 'Masaje', 'Limpieza facial', 'Kinesiología', 'Baño de mascota'];
 
@@ -18,13 +45,15 @@ export default function Home() {
   const distance = useDistance();
   const [q, setQ] = useState('');
 
+  // Cada negocio aparece en una sola sección del inicio (brief C11):
+  // primero los nuevos, después las ofertas, y "Cerca de ti" con el resto.
   const withDist = businesses.map((b) => ({ b, km: distance(b) }));
-  const near = withDist.filter((x) => isNear(x.km));
-  const nearSorted = [...near].sort((a, b) => b.b.visits - a.b.visits).map((x) => x.b);
-  const closest = [...withDist].sort((a, b) => a.km - b.km).map((x) => x.b);
-  const topRated = [...withDist].sort((a, b) => b.b.rating - a.b.rating || a.km - b.km).map((x) => x.b);
-  const fresh = businesses.filter((b) => b.isNew);
-  const offers = closest.filter((b) => promos[b.id]);
+  const byDistance = [...withDist].sort((a, b) => a.km - b.km);
+  const fresh = byDistance.filter((x) => x.b.isNew);
+  const offers = byDistance.filter((x) => !x.b.isNew && promoOf(x.b)).map((x) => x.b);
+  const rest = byDistance.filter((x) => !x.b.isNew && !promoOf(x.b));
+  const nearSorted = rest.filter((x) => isNear(x.km)).sort((a, b) => b.b.visits - a.b.visits).map((x) => x.b);
+  const closest = rest.map((x) => x.b);
   const comunas = Object.entries(
     businesses.reduce<Record<string, number>>((acc, b) => ({ ...acc, [b.comuna]: (acc[b.comuna] ?? 0) + 1 }), {}),
   ).sort((a, b) => b[1] - a[1]);
@@ -80,13 +109,13 @@ export default function Home() {
         </Section>
 
         <Section
-          title={nearSorted.length ? `Recomendados cerca de ${place.label}` : `Los más cercanos a ${place.label}`}
+          title={nearSorted.length ? 'Cerca de ti' : `Los más cercanos a ${place.label}`}
           sub={
             chosen
               ? place.source === 'gps'
-                ? 'Según tu ubicación actual.'
-                : 'Según la comuna que elegiste.'
-              : 'Elige tu comuna arriba para ver lo que tienes más cerca.'
+                ? `Cerca de ${place.label}, según tu ubicación actual.`
+                : `Cerca de ${place.label}, la comuna que elegiste.`
+              : `Cerca de ${place.label}. Elige tu comuna arriba para ver lo que tienes más cerca.`
           }
           action={
             <Link className="link" href={href({ name: 'search', q: '', cat: '' })}>
@@ -108,10 +137,10 @@ export default function Home() {
               {offers.slice(0, 4).map((b) => (
                 <Link key={b.id} className="offer" href={href({ name: 'business', id: b.id })}>
                   <Photo b={b} variant={2} className="offer-photo">
-                    <span className="offer-off">{promos[b.id].off === 100 ? 'Gratis' : `-${promos[b.id].off}%`}</span>
+                    <span className="offer-off">{promoOf(b)!.off === 100 ? 'Gratis' : `-${promoOf(b)!.off}%`}</span>
                   </Photo>
                   <div className="offer-body">
-                    <p className="h3">{promos[b.id].title}</p>
+                    <p className="h3">{promoOf(b)!.title}</p>
                     <p className="muted small">
                       {b.name} · {b.comuna}
                     </p>
@@ -122,19 +151,11 @@ export default function Home() {
           </Section>
         )}
 
-        <Section title="Mejor evaluados" sub="Lo que más recomiendan los clientes de PidoHora.">
-          <Rail label="mejor evaluados">
-            {topRated.map((b) => (
-              <BusinessCard key={b.id} b={b} />
-            ))}
-          </Rail>
-        </Section>
-
         {fresh.length > 0 && (
-          <Section title="Nuevos en PidoHora">
-            <div className="grid-cards">
-              {fresh.map((b) => (
-                <BusinessCard key={b.id} b={b} />
+          <Section title="Nuevos en PidoHora" sub="Negocios que recién se unieron.">
+            <div className="new-cards">
+              {fresh.map(({ b, km }) => (
+                <NewBusinessCard key={b.id} b={b} km={km} />
               ))}
             </div>
           </Section>
@@ -153,28 +174,14 @@ export default function Home() {
         <section className="promo-band">
           <div className="promo-band-text">
             <p className="eyebrow light">Para negocios</p>
-            <h2 className="h1">¿Tienes un negocio? Recibe reservas las 24 horas.</h2>
-            <p>Agenda online, recordatorios por WhatsApp y pagos al reservar. 3 meses gratis, después $5.990 al mes.</p>
+            <h2 className="h1">¿Tienes un negocio? Que tus clientes te encuentren aquí.</h2>
+            <p>Quienes entran a PidoHora buscan dónde atenderse cerca de su casa. Suma tu negocio y empieza a recibir sus reservas.</p>
             <div className="row">
               <Link className="btn mint" href={href({ name: 'pro' })}>
                 Conoce PidoHora para negocios
               </Link>
             </div>
           </div>
-          <ul className="promo-band-list">
-            <li>
-              <Icon name="calendar" /> Agenda por día, semana o mes
-            </li>
-            <li>
-              <Icon name="whatsapp" /> Recordatorios automáticos
-            </li>
-            <li>
-              <Icon name="card" /> Cobra al reservar con Webpay
-            </li>
-            <li>
-              <Icon name="pin" /> Te encuentran los clientes que están cerca
-            </li>
-          </ul>
         </section>
 
         <section className="app-band">
@@ -183,11 +190,11 @@ export default function Home() {
           </span>
           <div>
             <h2 className="h2">Lleva tus horas en el bolsillo</h2>
-            <p className="muted">Con la app de PidoHora reservas en segundos y te avisamos antes de cada hora.</p>
+            <p className="muted">La app de PidoHora llega pronto. Mientras tanto, reserva desde esta web en tu celular: funciona igual.</p>
           </div>
-          <a className="btn sec" href={APP_URL}>
+          <Link className="btn sec" href={href({ name: 'soon', what: 'app' })}>
             Abrir la app
-          </a>
+          </Link>
         </section>
       </div>
     </>

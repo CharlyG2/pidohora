@@ -6,11 +6,8 @@ import { usePathname } from 'next/navigation';
 import type { Business } from '@pidohora/core/data';
 import { ButtonLink } from './ds';
 import { Icon } from './icons';
-import { BusinessesProvider, href, hydrateState, useAppState, useGo, usePlace } from './state';
+import { BusinessesProvider, href, hydrateState, notePageView, useAppState, useGo, usePlace } from './state';
 import { LocationPicker } from './ui';
-
-/** Demo de la app para celular (en pausa desde 2026-12-01, ver docs/app-movil-en-pausa.md). */
-export const APP_URL = 'https://charlyg2.github.io/pidohora/app/';
 
 export function Logo() {
   return (
@@ -32,7 +29,17 @@ export function LocationButton({ light }: { light?: boolean }) {
     <>
       <button type="button" className={'locbtn' + (light ? ' light' : '')} onClick={() => setOpen(true)} aria-label={`Ubicación: ${place.label}. Cambiar`}>
         <Icon name={place.source === 'gps' ? 'navigation' : 'pin'} size={17} />
-        <span className="locbtn-label">{chosen ? place.label : 'Elige tu comuna'}</span>
+        <span className="locbtn-label">
+          {chosen ? (
+            place.label
+          ) : (
+            <>
+              <span className="locbtn-full">Elige tu comuna</span>
+              {/* En celular no cabe completo: se muestra corto en vez de cortado con "…". */}
+              <span className="locbtn-short">Tu comuna</span>
+            </>
+          )}
+        </span>
         <Icon name="down" size={16} />
       </button>
       {open && <LocationPicker onClose={() => setOpen(false)} />}
@@ -56,9 +63,8 @@ function HeaderSearch() {
 }
 
 function Header({ onHome }: { onHome: boolean }) {
-  const { bookings } = useAppState();
+  const { upcoming } = useAppState();
   const [menu, setMenu] = useState(false);
-  const upcoming = bookings.filter((b) => new Date(b.start) > new Date()).length;
   return (
     <header className={'topbar' + (onHome ? ' on-home' : '')}>
       <div className="container topbar-in">
@@ -72,6 +78,9 @@ function Header({ onHome }: { onHome: boolean }) {
           </Link>
           <Link href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
             <Icon name="store" size={18} /> Para negocios
+          </Link>
+          <Link href={href({ name: 'pricing' })} onClick={() => setMenu(false)}>
+            <Icon name="tag" size={18} /> Precios
           </Link>
           <ButtonLink size="sm" icon="search" href={href({ name: 'search', q: '', cat: '' })}>
             Reservar una hora
@@ -97,20 +106,21 @@ function Footer({ isDemo }: { isDemo: boolean }) {
           <p className="eyebrow">Para clientes</p>
           <Link href={href({ name: 'search', q: '', cat: '' })}>Buscar lugares</Link>
           <Link href={href({ name: 'mine' })}>Mis horas</Link>
-          <a href={APP_URL}>App para el celular</a>
+          <Link href={href({ name: 'soon', what: 'app' })}>App para el celular</Link>
         </div>
         <div>
           <p className="eyebrow">Para negocios</p>
           <Link href={href({ name: 'pro' })}>Cómo funciona</Link>
-          <Link href={href({ name: 'pro' }) + '#planes'}>Planes y precios</Link>
-          <a href={APP_URL}>Entrar a mi agenda</a>
+          <Link href={href({ name: 'pricing' })}>Precios</Link>
+          <Link href={href({ name: 'soon', what: 'negocios' })}>Entrar a mi agenda</Link>
         </div>
         <div>
           <p className="eyebrow">PidoHora</p>
+          <Link href={href({ name: 'contact' })}>Contacto</Link>
           <span className="muted">Santiago, Chile</span>
         </div>
       </div>
-      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba: las reservas se guardan solo en este navegador.{isDemo && ' Los negocios son de ejemplo.'}</div>
+      <div className="container footer-legal muted small">© 2026 PidoHora · Versión de prueba.{isDemo && ' Los negocios son de ejemplo y sus reservas son de prueba.'}</div>
     </footer>
   );
 }
@@ -119,6 +129,7 @@ function Footer({ isDemo }: { isDemo: boolean }) {
 export function Shell({ businesses, isDemo, children }: { businesses: Business[]; isDemo: boolean; children: ReactNode }) {
   const pathname = usePathname();
   useEffect(() => hydrateState(), []);
+  useEffect(() => notePageView(), [pathname]);
   return (
     <BusinessesProvider value={businesses}>
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>

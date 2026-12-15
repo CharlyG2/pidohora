@@ -1,17 +1,18 @@
-// Estado de la página web: dónde está la persona, sus reservas y la navegación.
-// Se guarda en el navegador (localStorage). Más adelante vendrá de la base de datos.
+// Estado de la página web: dónde está la persona (se guarda en este navegador) y la navegación.
+// Las reservas ya no se guardan aquí: viven en Supabase (ver src/lib/live.ts).
 
 'use client';
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { type Booking, type Business } from '@pidohora/core/data';
+import { type Business } from '@pidohora/core/data';
 import { businessPoint, distanceKm, findComuna, nearestComuna, NEARBY_KM } from '@pidohora/core/location';
-import { cleanBookings } from '@pidohora/core/persist';
+import { myBookings } from './lib/live';
+import { BOOKINGS_ENABLED } from './site';
 
 export type Place = { source: 'gps' | 'comuna'; label: string; lat: number; lng: number };
 
-type State = { place: Place | null; bookings: Booking[]; name: string; phone: string };
+type State = { place: Place | null; upcoming: number };
 
 const KEY = 'pidohora-web-v1';
 const DEFAULT_PLACE: Place = (() => {
@@ -19,18 +20,17 @@ const DEFAULT_PLACE: Place = (() => {
   return { source: 'comuna', label: c.name, lat: c.lat, lng: c.lng };
 })();
 
-const EMPTY: State = { place: null, bookings: [], name: '', phone: '' };
+const EMPTY: State = { place: null, upcoming: 0 };
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const saved = { ...EMPTY, ...JSON.parse(raw) } as State;
-      const bookings = cleanBookings(saved.bookings);
-      if (bookings.length !== saved.bookings.length) {
-        localStorage.setItem(KEY, JSON.stringify({ ...saved, bookings }));
-      }
-      return { ...saved, bookings };
+      // Solo se guarda la ubicación. Versiones anteriores guardaban reservas, nombre y teléfono en el
+      // navegador: se borran al leer, porque ahora las reservas viven en Supabase.
+      const saved = JSON.parse(raw) as { place?: Place | null } & Record<string, unknown>;
+      if ('bookings' in saved || 'name' in saved || 'phone' in saved) localStorage.setItem(KEY, JSON.stringify({ place: saved.place ?? null }));
+      return { ...EMPTY, place: saved.place ?? null };
     }
   } catch {
     /* sin almacenamiento: seguimos con lo de fábrica */
@@ -47,7 +47,7 @@ const listeners = new Set<() => void>();
 function set(patch: Partial<State>) {
   state = { ...state, ...patch };
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify({ place: state.place }));
   } catch {
     /* ignorar */
   }
@@ -65,6 +65,20 @@ export function hydrateState() {
   hydrated = true;
   state = load();
   listeners.forEach((l) => l());
+  notifyBookingsChanged();
+}
+
+/** Vuelve a contar las horas próximas de esta persona (para el número junto a "Mis horas"). */
+export function notifyBookingsChanged() {
+  if (!BOOKINGS_ENABLED) return;
+  myBookings()
+    .then((list) => {
+      const now = Date.now();
+      set({ upcoming: list.filter((b) => b.start.getTime() > now && (b.status === 'confirmed' || b.status === 'pending')).length });
+    })
+    .catch(() => {
+      /* sin conexión: no se muestra el número */
+    });
 }
 
 export function useAppState() {
@@ -95,12 +109,6 @@ export const actions = {
         { timeout: 10000, maximumAge: 300000 },
       );
     });
-  },
-  addBooking(b: Booking, name: string, phone: string) {
-    set({ bookings: [...state.bookings, b], name, phone });
-  },
-  cancelBooking(id: string) {
-    set({ bookings: state.bookings.filter((b) => b.id !== id) });
   },
 };
 
@@ -134,14 +142,22 @@ export function useBusiness(id: string) {
   return useBusinesses().find((b) => b.id === id);
 }
 
-/** Ofertas de ejemplo que publican los negocios (solo en la página web por ahora). */
-export const promos: Record<string, { title: string; off: number; serviceId?: string }> = {
+/** Ofertas de ejemplo (solo para los negocios de ejemplo sin base de datos). */
+const promos: Record<string, { title: string; off: number; serviceId?: string }> = {
   'barberia-el-corte': { title: '20% en tu primer corte', off: 20 },
   'nails-studio': { title: 'Semipermanente + diseño a precio de semipermanente', off: 15 },
   'spa-zen': { title: 'Masaje en pareja 25% off de lunes a jueves', off: 25 },
   'peluqueria-canina': { title: 'Baño gratis en tu quinta visita', off: 10 },
   'box-fit': { title: 'Primera clase gratis', off: 100 },
 };
+
+/**
+ * Oferta de un negocio. Las ofertas todavía no existen en la base de datos: a un negocio que viene de
+ * Supabase no se le muestra ninguna, porque el precio que cobra la base no la incluiría.
+ */
+export function promoOf(b: Business) {
+  return b.dbId ? undefined : promos[b.id];
+}
 
 // ---------- Direcciones de la web ----------
 
@@ -151,7 +167,10 @@ export type Route =
   | { name: 'business'; id: string }
   | { name: 'book'; id: string; service?: string }
   | { name: 'mine' }
-  | { name: 'pro' };
+  | { name: 'pro' }
+  | { name: 'pricing' }
+  | { name: 'contact' }
+  | { name: 'soon'; what: 'negocios' | 'app' };
 
 /** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
 export function href(r: Route): string {
@@ -173,6 +192,26 @@ export function href(r: Route): string {
       return '/mis-horas';
     case 'pro':
       return '/negocios';
+    case 'pricing':
+      return '/precios';
+    case 'contact':
+      return '/contacto';
+    case 'soon':
+      return '/pronto/' + r.what;
+  }
+}
+
+// Cuántas páginas se han visto en esta visita, para saber si "Volver" tiene a dónde volver.
+let pagesSeen = 0;
+export function notePageView() {
+  pagesSeen += 1;
+}
+export function canGoBack() {
+  if (pagesSeen > 1) return true;
+  try {
+    return !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch {
+    return false;
   }
 }
 

@@ -177,7 +177,7 @@ refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project. Existing users can still sign in.
 enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
-enable_anonymous_sign_ins = false
+enable_anonymous_sign_ins = true
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
@@ -213,6 +213,8 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
+# PidoHora (E2-1): en la nube el captcha se activa en Authentication → Attack Protection, con la llave
+# secreta de Turnstile guardada allí (nunca en el repositorio). Localmente se puede activar así:
 # [auth.captcha]
 # enabled = true
 # provider = "hcaptcha"

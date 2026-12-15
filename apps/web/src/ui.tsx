@@ -8,7 +8,7 @@ import { formatDistance } from '@pidohora/core/location';
 import { formatRating, norm } from '@pidohora/core/utils';
 import { photoGradients } from '@pidohora/tokens';
 import { categoryIcon, Icon } from './icons';
-import { actions, href, isNear, promos, useDistance, usePlace } from './state';
+import { actions, href, isNear, promoOf, useDistance, usePlace } from './state';
 
 const GRADIENTS = photoGradients;
 
@@ -49,7 +49,7 @@ export function minPrice(b: Business) {
 
 export function BusinessCard({ b, compact }: { b: Business; compact?: boolean }) {
   const dist = useDistance()(b);
-  const promo = promos[b.id];
+  const promo = promoOf(b);
   return (
     <Link className={'bcard' + (compact ? ' compact' : '')} href={href({ name: 'business', id: b.id })}>
       <Photo b={b} className="bcard-photo">

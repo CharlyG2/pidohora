@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cssVariablesText } from '@pidohora/tokens';
 import { getSource } from '../lib/data';
 import { Shell } from '../shell';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../site';
+import { ALLOW_INDEXING, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../site';
 import '../styles.css';
 
 export const metadata: Metadata = {
@@ -11,13 +11,15 @@ export const metadata: Metadata = {
   title: { default: 'PidoHora · Reserva tu hora cerca de ti', template: '%s · PidoHora' },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  robots: ALLOW_INDEXING ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { siteName: SITE_NAME, locale: 'es_CL', type: 'website' },
   icons: {
-    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235B4CF5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M16 11v5l3 2' stroke='%2312C29B' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+    // Ícono de la pestaña: reloj carbón sobre el coral de marca.
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FF5A4E'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%231F1F24' stroke-width='3'/%3E%3Cpath d='M16 11v5l3 2' stroke='%231F1F24' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
   },
 };
 
-export const viewport: Viewport = { themeColor: '#5B4CF5', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#1F1F24', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { businesses, isDemo } = await getSource();

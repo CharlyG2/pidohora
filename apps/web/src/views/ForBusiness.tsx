@@ -1,16 +1,20 @@
 'use client';
 
-import { useEffect } from 'react';
-import { APP_URL } from '../shell';
+import Link from 'next/link';
+import { href } from '../state';
 import { Icon, type IconName } from '../icons';
+import { ONLINE_DEPOSIT_FEE, formatCLPDecimal, formatPercent, pricePerMessage } from '@pidohora/core/pricing';
+
+const PER_MESSAGE = formatCLPDecimal(pricePerMessage());
+const DEPOSIT_FEE = formatPercent(ONLINE_DEPOSIT_FEE);
 
 const FEATURES: [IconName, string, string][] = [
-  ['calendar', 'Agenda online 24/7', 'Tus clientes ven tus horas libres y reservan solos, de día o de noche.'],
-  ['whatsapp', 'Recordatorios por WhatsApp', 'Avisamos 24 horas antes y bajan las inasistencias. Sin límite de mensajes.'],
-  ['card', 'Cobra al reservar', 'Con Webpay el pago llega a tu cuenta. También puedes cobrar en el local.'],
-  ['pin', 'Clientes que están cerca', 'Apareces en "Cerca de ti" para quienes viven o están en tu zona.'],
-  ['users', 'Todo tu equipo', 'Cada profesional con su color y su horario. Vista por día, semana o mes.'],
-  ['tag', 'Promociones', 'Publica ofertas en PidoHora y envía campañas por WhatsApp a tus clientes.'],
+  ['calendar', 'Agenda online 24/7', 'Tus clientes reservan solos, de día o de noche. Cada profesional con su color y su horario.'],
+  ['whatsapp', 'Recordatorios por WhatsApp', `Avisamos 24 horas antes y bajan las inasistencias. Pagas solo los que se envían: unos ${PER_MESSAGE} cada uno.`],
+  ['check', 'Avisos por correo y calendario gratis', 'Cada cliente recibe la confirmación y el recordatorio por correo, y la hora queda en su calendario. Incluido, sin costo.'],
+  ['card', 'Cobra un abono al reservar', `El pago llega a tu cuenta. Pagas la comisión del medio de pago a costo y un ${DEPOSIT_FEE} a PidoHora. También puedes cobrar en el local.`],
+  ['pin', 'Clientes que están cerca', 'Apareces gratis en "Cerca de ti" para quienes viven o están en tu zona.'],
+  ['tag', 'Promociones', 'Crea ofertas y envíalas por correo, gratis. Por WhatsApp son opcionales y se cobran aparte.'],
 ];
 
 const STEPS = [
@@ -20,9 +24,6 @@ const STEPS = [
 ];
 
 export default function ForBusiness() {
-  useEffect(() => {
-    if (location.hash.includes('planes')) document.getElementById('planes')?.scrollIntoView();
-  }, []);
   return (
     <>
       <section className="hero pro-hero">
@@ -36,14 +37,14 @@ export default function ForBusiness() {
             </h1>
             <p className="hero-sub">Reservas online, recordatorios por WhatsApp y pagos en un solo lugar. Para barberías, salones, centros de salud, spa y cualquier negocio con horas.</p>
             <div className="row">
-              <a className="btn mint" href={APP_URL}>
-                Empieza gratis 3 meses
-              </a>
-              <a className="btn ghost-light" href="#planes" onClick={(e) => (e.preventDefault(), document.getElementById('planes')?.scrollIntoView({ behavior: 'smooth' }))}>
+              <Link className="btn mint" href={href({ name: 'soon', what: 'negocios' })}>
+                Empieza gratis
+              </Link>
+              <Link className="btn ghost-light" href={href({ name: 'pricing' })}>
                 Ver precios
-              </a>
+              </Link>
             </div>
-            <p className="hero-note">Sin tarjeta de crédito. Sin contrato.</p>
+            <p className="hero-note">Sin mensualidad ni contrato.</p>
           </div>
           <div className="pro-mock" aria-hidden="true">
             <div className="pro-mock-head">
@@ -70,81 +71,57 @@ export default function ForBusiness() {
         </div>
       </section>
 
+      {/* Beneficios: lista en dos columnas, sin tarjetas (distinta de los pasos y del cierre). */}
       <div className="container">
-        <section className="section">
-          <h2 className="h1 center">Todo lo que necesitas para tu agenda</h2>
-          <div className="features">
+        <section className="section biz-benefits" aria-labelledby="beneficios">
+          <h2 id="beneficios" className="h1">
+            Todo lo que necesitas para tu agenda
+          </h2>
+          <ul className="benefit-list">
             {FEATURES.map(([icon, title, text]) => (
-              <div key={title} className="feature card">
-                <span className="feature-icon">
+              <li key={title}>
+                <span className="feature-icon" aria-hidden="true">
                   <Icon name={icon} size={22} />
                 </span>
-                <h3 className="h3">{title}</h3>
-                <p className="muted">{text}</p>
-              </div>
+                <span>
+                  <h3 className="h3">{title}</h3>
+                  <p className="muted">{text}</p>
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
+      </div>
 
-        <section className="section">
-          <h2 className="h1 center">Empieza en 3 pasos</h2>
-          <ol className="steps">
+      {/* Pasos: franja blanca de lado a lado con una línea de tiempo. */}
+      <section className="steps-band" aria-labelledby="pasos">
+        <div className="container">
+          <h2 id="pasos" className="h1 center">
+            Empieza en 3 pasos
+          </h2>
+          <ol className="timeline">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="card">
-                <span className="step-n big">{i + 1}</span>
+              <li key={t}>
+                <span className="step-n big" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <h3 className="h3">{t}</h3>
                 <p className="muted">{d}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        <section className="section" id="planes">
-          <h2 className="h1 center">Precios simples</h2>
-          <p className="muted center">Los primeros 3 meses son gratis en cualquier plan.</p>
-          <div className="plans">
-            <div className="plan card featured">
-              <span className="badge info">El más elegido</span>
-              <h3 className="h2">Base</h3>
-              <p className="plan-price">
-                $5.990 <span className="muted">al mes</span>
-              </p>
-              <ul>
-                <li><Icon name="check" size={18} /> Agenda online y link para compartir</li>
-                <li><Icon name="check" size={18} /> Recordatorios por WhatsApp ilimitados</li>
-                <li><Icon name="check" size={18} /> Hasta 3 profesionales</li>
-                <li><Icon name="check" size={18} /> Pagos con Webpay (pequeña comisión por pago)</li>
-                <li><Icon name="check" size={18} /> Apareces en PidoHora para clientes cerca</li>
-              </ul>
-              <a className="btn full" href={APP_URL}>
-                Probar gratis
-              </a>
-            </div>
-            <div className="plan card">
-              <h3 className="h2">Promociones</h3>
-              <p className="plan-price">
-                Adicional <span className="muted">según envíos</span>
-              </p>
-              <ul>
-                <li><Icon name="check" size={18} /> Campañas por WhatsApp a tus clientes</li>
-                <li><Icon name="check" size={18} /> Ofertas destacadas en el inicio</li>
-                <li><Icon name="check" size={18} /> Invita de vuelta a quienes no vienen hace tiempo</li>
-              </ul>
-              <a className="btn white full" href={APP_URL}>
-                Probar gratis
-              </a>
-            </div>
-          </div>
-        </section>
-
+      <div className="container">
         <section className="promo-band">
           <div className="promo-band-text">
             <h2 className="h1">¿Listo para recibir reservas?</h2>
-            <p>Crea tu cuenta en la app y en minutos tienes tu agenda online.</p>
+            <p>Crea tu cuenta y en minutos tienes tu agenda online.</p>
             <div className="row">
-              <a className="btn mint" href={APP_URL}>
+              <Link className="btn mint" href={href({ name: 'soon', what: 'negocios' })}>
                 Crear mi cuenta de negocio
-              </a>
+              </Link>
             </div>
           </div>
         </section>

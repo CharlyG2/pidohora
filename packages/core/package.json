@@ -8,7 +8,8 @@
     "./data": "./src/data.ts",
     "./utils": "./src/utils.ts",
     "./location": "./src/location.ts",
-    "./persist": "./src/persist.ts"
+    "./persist": "./src/persist.ts",
+    "./pricing": "./src/pricing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
