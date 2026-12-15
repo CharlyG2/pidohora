@@ -3,4 +3,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"barber-king","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"negocio","h":131136,"c":"$Q2"}]]
-0:{"b":"4MHA32a3hCt-Au3RVSTBH","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"_1K3iObiXzXEQD5RF7CCu","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}

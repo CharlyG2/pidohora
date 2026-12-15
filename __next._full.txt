@@ -1,8 +1,8 @@
 1:"$Sreact.fragment"
 4:"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js"
 5:"/pidohora/_next/static/chunks/3wj4qkf450vbj.js"
-6:"/pidohora/_next/static/chunks/0j2ylph32nv6t.js"
-7:"/pidohora/_next/static/chunks/2q45i08kjcf2q.js"
+6:"/pidohora/_next/static/chunks/3rr19qem8jxrh.js"
+7:"/pidohora/_next/static/chunks/1mwt0_dwwxhsc.js"
 8:I[7156,["$4","$5","$6","$7"],"default"]
 9:I[97367,["$4","$5","$6"],"OutletBoundary"]
 a:"$Sreact.suspense"
@@ -12,8 +12,8 @@ f:"MetadataBoundary"
 10:I[97367,["$4","$5","$6"],"$f"]
 12:I[68027,["$4","$5","$6"],"default",1]
 :HL["/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","style"]
-3:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L8",null,{}],[["$","script","script-0",{"src":"/pidohora/_next/static/chunks/2q45i08kjcf2q.js","async":true,"nonce":"$undefined"}]],["$","$L9",null,{"children":["$","$a",null,{"name":"Next.MetadataOutlet","children":"$@b"}]}]]}],"p":false,"v":null}}]]
-0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/3wj4qkf450vbj.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/pidohora/_next/static/chunks/0j2ylph32nv6t.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$Ld",null,{"children":"$Le"}],["$","$L10",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$a",null,{"name":"Next.Metadata","children":"$L11"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$12",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"4MHA32a3hCt-Au3RVSTBH"}
+3:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L8",null,{}],[["$","script","script-0",{"src":"/pidohora/_next/static/chunks/1mwt0_dwwxhsc.js","async":true,"nonce":"$undefined"}]],["$","$L9",null,{"children":["$","$a",null,{"name":"Next.MetadataOutlet","children":"$@b"}]}]]}],"p":false,"v":null}}]]
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/pidohora/_next/static/chunks/3qfy96eoyh-ek.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/pidohora/_next/static/chunks/3wj4qkf450vbj.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/pidohora/_next/static/chunks/3rr19qem8jxrh.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[null,["$","$Ld",null,{"children":"$Le"}],["$","$L10",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$a",null,{"name":"Next.Metadata","children":"$L11"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$12",[["$","link","0",{"rel":"stylesheet","href":"/pidohora/_next/static/chunks/2uvhq79i-4hnw.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"_1K3iObiXzXEQD5RF7CCu"}
 e:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#1F1F24"}]]
 14:I[16196,["$4","$5","$6"],"Shell"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
