@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { categoryOf, type Business } from '@pidohora/core/data';
 import { COMUNAS } from '@pidohora/core/location';
 import { formatDistance } from '@pidohora/core/location';
@@ -9,6 +10,7 @@ import { formatRating, norm } from '@pidohora/core/utils';
 import { photoGradients } from '@pidohora/tokens';
 import { categoryIcon, Icon } from './icons';
 import { actions, href, isNear, promoOf, useDistance, usePlace } from './state';
+import { scrollBehavior } from './motion';
 
 const GRADIENTS = photoGradients;
 
@@ -100,7 +102,7 @@ export function Rail({ children, label }: { children: ReactNode; label: string }
       ro.disconnect();
     };
   }, [children]);
-  const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' });
+  const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: scrollBehavior() });
   return (
     <div className="rail-wrap">
       {can.left && (
@@ -145,7 +147,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       document.body.style.overflow = '';
     };
   }, [onClose]);
-  return (
+  // Se dibuja directo en <body>: si quedara dentro del encabezado (que usa backdrop-filter), el fondo "fijo"
+  // se mediría contra el encabezado y la ventana quedaba cortada arriba de la pantalla (hallazgo QA dic 2026).
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
@@ -156,7 +160,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

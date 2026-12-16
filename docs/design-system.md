@@ -34,5 +34,6 @@ Una sola familia: **Plus Jakarta Sans** (400 a 800). El máximo acordado son 2 f
 - No escribir colores sueltos (`#…`) en pantallas ni en `styles.css`: usar variables.
 - Ningún estado se comunica solo con color: siempre con texto o ícono.
 - Pantallas nuevas usan los componentes de `src/ds/`; las existentes se migran al tocarlas.
+- Movimiento: animaciones y transiciones solo en `src/motion.css` y respetando "reducir movimiento". Ver [movimiento.md](movimiento.md).
 
 La app móvil (en pausa) conserva su paleta anterior (violeta + menta) en `packages/tokens/src/app-v3.ts`.

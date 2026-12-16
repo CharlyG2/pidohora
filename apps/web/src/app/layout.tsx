@@ -5,6 +5,7 @@ import { getSource } from '../lib/data';
 import { Shell } from '../shell';
 import { ALLOW_INDEXING, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../site';
 import '../styles.css';
+import '../motion.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL + '/'),
