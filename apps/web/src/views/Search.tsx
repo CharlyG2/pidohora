@@ -11,7 +11,8 @@ import { BusinessCard, Empty, minPrice, Photo, Rating } from '../ui';
 
 type Sort = 'near' | 'rating' | 'price';
 
-function matches(b: Business, q: string) {
+/** ¿El negocio coincide con lo escrito? También lo usa el inicio para no ofrecer búsquedas sin resultados. */
+export function matches(b: Business, q: string) {
   if (!q) return true;
   const words = norm(q).split(/\s+/).filter(Boolean);
   const text = norm([b.name, categoryOf(b.category).label, b.comuna, b.description, ...b.services.map((s) => s.name)].join(' '));
