@@ -1,4 +1,4 @@
-:HL["/pidohora/_next/static/chunks/00f70wt8sgwkz.css","style"]
+:HL["/pidohora/_next/static/chunks/08lj_8lah18la.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"0bGxjabeO2wUV4Yo8hBph","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"edNNZpgU2J_ph02Fa0KaO","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
