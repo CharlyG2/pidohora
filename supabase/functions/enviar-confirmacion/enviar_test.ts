@@ -1,6 +1,6 @@
 // Pruebas del correo de confirmación sin conexión: deno test supabase/functions/enviar-confirmacion
 import { assert, assertEquals, assertMatch, assertStringIncludes } from 'jsr:@std/assert@1';
-import { asunto, fechaYHora, linksGestion, textoPlano } from './datos.ts';
+import { asunto, fechaYHora, linksGestion, textoPlano, unirDireccion } from './datos.ts';
 import { correoOculto, type Dependencias, procesar, type Reserva } from './enviar.ts';
 
 const TOKEN = 'a'.repeat(64);
@@ -119,4 +119,12 @@ Deno.test('si Resend falla, el aviso queda como fallido y la web se entera', asy
 
 Deno.test('el correo se muestra oculto en la web', () => {
   assertEquals(correoOculto('ana.prueba@gmail.com'), 'an•••@gmail.com');
+});
+
+Deno.test('la comuna no se repite si la dirección ya la trae', () => {
+  assertEquals(unirDireccion('Av. Providencia 1234, Providencia', 'Providencia'), 'Av. Providencia 1234, Providencia');
+  assertEquals(unirDireccion('Irarrázaval 2500, ñuñoa', 'Ñuñoa'), 'Irarrázaval 2500, ñuñoa');
+  assertEquals(unirDireccion('Av. Providencia 1234', 'Providencia'), 'Av. Providencia 1234, Providencia');
+  assertEquals(unirDireccion('', 'Maipú'), 'Maipú');
+  assertEquals(unirDireccion('Calle 1', null), 'Calle 1');
 });
