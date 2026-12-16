@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import MyBookings from '../../views/MyBookings';
+import { RequireAccount } from '../../views/RequireAccount';
 
+// "Mis horas" solo con cuenta (M-4): sin cuenta lleva a iniciar sesión y vuelve aquí.
 export default function MineRoute() {
-  // Las horas dependen de la sesión guardada en este navegador: se cargan recién cuando la página despierta en él.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return ready ? <MyBookings /> : <div className="container page" aria-busy="true" />;
+  return <RequireAccount back="/mis-horas/">{() => <MyBookings />}</RequireAccount>;
 }

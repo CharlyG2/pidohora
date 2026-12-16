@@ -23,6 +23,8 @@ export type Reserva = {
   idCorto: string;
   nombreCliente: string;
   correo: string | null;
+  /** La ficha del cliente pertenece a una cuenta real (no a un invitado). */
+  tieneCuenta: boolean;
 };
 
 /** Lo que el envío necesita de afuera. En producción es Supabase (llave de servidor) y Resend. */
@@ -73,6 +75,7 @@ export async function procesar(token: string, deps: Dependencias): Promise<Resul
       nombreCliente: r.nombreCliente,
       linkEditar: links.editar,
       linkCancelar: links.cancelar,
+      linkCrearCuenta: r.tieneCuenta ? '' : links.crearCuenta,
     };
     const html = await render(createElement(CorreoConfirmacion, datos));
     await deps.enviarCorreo({ para: r.correo, asunto: asunto(datos), html, texto: textoPlano(datos), idempotencia: avisoId });

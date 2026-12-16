@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import type { Business } from '@pidohora/core/data';
 import { ButtonLink } from './ds';
 import { Icon } from './icons';
 import { BusinessesProvider, href, hydrateState, notePageView, usePlace } from './state';
 import { LocationPicker } from './ui';
 import { useMotion } from './motion';
+import { signOut, useAccount } from './lib/account';
 
 export function Logo() {
   return (
@@ -49,23 +50,47 @@ export function LocationButton({ light }: { light?: boolean }) {
 }
 
 /**
- * Menú superior (pedido del 16-12-2026, M-1 y M-9). Sin sesión: logo, "Iniciar sesión" y la acción destacada.
- * Ya no lleva buscador, comuna, "Mis horas", "Precios" ni "Reservar una hora": la búsqueda y la comuna
- * viven en el inicio, y "Precios" está en la página para negocios y en el pie de página.
+ * Menú superior (pedido del 16-12-2026, M-1, M-3 y M-9).
+ * - Sin sesión (o con sesión de invitado): logo, "Iniciar sesión" y la acción destacada.
+ * - Con cuenta: "Mis horas", "Mis datos" y "Cerrar sesión", y la acción destacada. La entrada a "Mis negocios"
+ *   (para cuentas con membresía) se agrega cuando exista el Modo Business (Etapa 3).
+ * La búsqueda y la comuna viven en el inicio; "Precios" está en la página para negocios y en el pie.
  * En las páginas para negocios la acción destacada lleva al mismo destino que su botón principal.
  */
 function Header({ onHome, forOwners }: { onHome: boolean; forOwners: boolean }) {
   const [menu, setMenu] = useState(false);
+  const account = useAccount();
+  const router = useRouter();
+  const close = () => setMenu(false);
+  const logout = async () => {
+    close();
+    const done = signOut();
+    router.push('/');
+    await done;
+  };
   return (
     <header className={'topbar' + (onHome ? ' on-home' : '')}>
       <div className="container topbar-in">
         <Logo />
         <div className="topbar-spacer" />
         <nav className={'topnav' + (menu ? ' open' : '')} aria-label="Principal">
-          {/* Mientras no existan las cuentas (PR de cuenta, M-2), lleva a una pantalla "llega pronto". */}
-          <Link href={href({ name: 'soon', what: 'cuenta' })} onClick={() => setMenu(false)}>
-            <Icon name="user" size={18} /> Iniciar sesión
-          </Link>
+          {account.status === 'account' ? (
+            <>
+              <Link href={href({ name: 'mine' })} onClick={close}>
+                <Icon name="calendar" size={18} /> Mis horas
+              </Link>
+              <Link href={href({ name: 'myData' })} onClick={close}>
+                <Icon name="user" size={18} /> Mis datos
+              </Link>
+              <button type="button" className="topnav-btn" onClick={() => void logout()}>
+                <Icon name="x" size={18} /> Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <Link href={href({ name: 'login' })} onClick={close}>
+              <Icon name="user" size={18} /> Iniciar sesión
+            </Link>
+          )}
           {forOwners ? (
             // Texto provisional: lo define Charles (M-9).
             <ButtonLink size="sm" icon="store" href={href({ name: 'soon', what: 'negocios' })}>

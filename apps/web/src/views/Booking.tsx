@@ -9,6 +9,8 @@ import { BOOKINGS_ENABLED } from '../site';
 import { bookableDays, emailLooksOk, freeSlots, phoneLooksOk, windowText, type Slot } from '../slots';
 import { href, notifyBookingsChanged, useBusiness } from '../state';
 import { Turnstile } from '../turnstile';
+import { getProfile, useAccount } from '../lib/account';
+import { PREFILL_KEY } from './Login';
 import { Empty, Photo, Rating } from '../ui';
 
 const DAY_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -16,10 +18,14 @@ const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'se
 
 type Done = { token: string; slot: Slot; services: string[]; total: number };
 
-export default function BookingPage({ id, service }: { id: string; service?: string }) {
+export default function BookingPage({ id, service, pro, again }: { id: string; service?: string; pro?: string; again?: string }) {
   const b = useBusiness(id);
-  const [selected, setSelected] = useState<string[]>(() => (service && b?.services.some((s) => s.id === service) ? [service] : []));
-  const [proId, setProId] = useState<string>('any');
+  // "servicio" puede traer varios separados por coma ("Volver a reservar" con Corte + Barba).
+  const [selected, setSelected] = useState<string[]>(() => (service ?? '').split(',').filter((sid) => b?.services.some((s) => s.id === sid)));
+  // "Volver a reservar" (M-7) llega con el profesional ya elegido, si sigue activo.
+  const [proId, setProId] = useState<string>(() => (pro && b?.professionals.some((p) => p.id === pro) ? pro : 'any'));
+  const missing = (again ?? '').split(',').filter(Boolean);
+  const account = useAccount();
   const days = useMemo(() => (b ? nextDays(bookableDays(b)) : []), [b]);
   const [day, setDay] = useState<Date | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -55,6 +61,21 @@ export default function BookingPage({ id, service }: { id: string; service?: str
     void loadBusy();
     hasSession().then(setSession, () => setSession(false));
   }, [b?.dbId, loadBusy]);
+
+  // Con cuenta, el formulario ya trae sus datos (M-6). Solo llena lo que la persona no ha escrito.
+  const accountId = account.status === 'account' ? account.userId : null;
+  const accountEmail = account.status === 'account' ? account.email : '';
+  useEffect(() => {
+    if (!accountId) return;
+    setEmail((v) => v || accountEmail);
+    getProfile(accountId).then(
+      (p) => {
+        setName((v) => v || p.fullName);
+        setPhone((v) => v || p.phone);
+      },
+      () => undefined,
+    );
+  }, [accountId, accountEmail]);
 
   if (!b) {
     return (
@@ -143,7 +164,7 @@ export default function BookingPage({ id, service }: { id: string; service?: str
     }
   };
 
-  if (done) return <BookingDone b={b} done={done} cancelWindow={cancelWindow} />;
+  if (done) return <BookingDone b={b} done={done} cancelWindow={cancelWindow} hasAccount={account.status === 'account'} email={email.trim()} />;
 
   return (
     <div className="container page">
@@ -151,6 +172,15 @@ export default function BookingPage({ id, service }: { id: string; service?: str
         <Icon name="back" size={18} /> Volver a {b.name}
       </Link>
       <h1 className="h1">Reserva tu hora</h1>
+      {missing.length > 0 && (
+        <p className="note" role="status">
+          {missing.includes('servicio') && missing.includes('profesional')
+            ? 'El servicio y el profesional de tu reserva anterior ya no están disponibles. Elige otros.'
+            : missing.includes('servicio')
+              ? 'El servicio de tu reserva anterior ya no está disponible. Elige otro.'
+              : 'El profesional de tu reserva anterior ya no atiende aquí. Elige otro o el primero disponible.'}
+        </p>
+      )}
 
       <div className="book-layout">
         <div className="book-steps">
@@ -378,7 +408,19 @@ export function SlotGroups({ groups, selected, onPick }: { groups: [string, Slot
   );
 }
 
-function BookingDone({ b, done, cancelWindow }: { b: NonNullable<ReturnType<typeof useBusiness>>; done: Done; cancelWindow: number }) {
+function BookingDone({
+  b,
+  done,
+  cancelWindow,
+  hasAccount,
+  email: customerEmail,
+}: {
+  b: NonNullable<ReturnType<typeof useBusiness>>;
+  done: Done;
+  cancelWindow: number;
+  hasAccount: boolean;
+  email: string;
+}) {
   const pro = b.professionals.find((p) => p.id === done.slot.proId);
   const link = manageLink(done.token);
   const [copied, setCopied] = useState(false);
@@ -471,11 +513,35 @@ function BookingDone({ b, done, cancelWindow }: { b: NonNullable<ReturnType<type
           <p className="muted small">No pudimos enviarte el correo de confirmación, así que este link es la forma de volver a tu reserva.</p>
         </div>
         )}
+        {/* M-8: invitar al invitado a crear su cuenta, sin obligar. A quien ya tiene cuenta no se le muestra. */}
+        {!hasAccount && (
+          <div className="invite-account">
+            <p>
+              <b>¿Quieres ver todas tus horas en un solo lugar?</b> Crea tu cuenta con {customerEmail || 'tu correo'}: solo necesitas un código que te llega al correo, sin contraseña.
+            </p>
+            <Link
+              className="btn sec sm"
+              href={href({ name: 'login', back: '/mis-horas/' })}
+              onClick={() => {
+                try {
+                  sessionStorage.setItem(PREFILL_KEY, customerEmail);
+                } catch {
+                  // sin sessionStorage: se escribe a mano
+                }
+              }}
+            >
+              Crear mi cuenta
+            </Link>
+          </div>
+        )}
         <div className="row center">
-          <Link className="btn" href={href({ name: 'mine' })}>
-            Ver mis horas
-          </Link>
-          <Link className="btn white" href={href({ name: 'home' })}>
+          {/* M-4: "Mis horas" es solo con cuenta. */}
+          {hasAccount && (
+            <Link className="btn" href={href({ name: 'mine' })}>
+              Ver mis horas
+            </Link>
+          )}
+          <Link className={'btn' + (hasAccount ? ' white' : '')} href={href({ name: 'home' })}>
             Volver al inicio
           </Link>
         </div>

@@ -138,6 +138,14 @@ img, svg { display: block; }
 .topnav { display: flex; align-items: center; gap: 4px; }
 .topnav a:not(.btn) { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px; }
 .topnav a:not(.btn):hover { background: var(--hundido); }
+/* "Cerrar sesión" es un botón (no lleva a otra página) pero se ve igual que los links del menú. */
+.topnav-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px; background: none; border: 0; cursor: pointer; }
+.topnav-btn:hover { background: var(--hundido); }
+/* Iniciar sesión y Mis datos (M-2, M-6). */
+.login-card { display: flex; flex-direction: column; gap: 12px; }
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+.invite-account { width: 100%; max-width: 520px; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--r-sm); padding: 14px; }
+.otp-input { font-size: 22px; letter-spacing: 0.3em; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .count { background: var(--accion); color: var(--sobre-accion); border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 800; }
 .menu-btn { display: none; }
 
@@ -497,7 +505,7 @@ img, svg { display: block; }
   .menu-btn { display: inline-flex; }
   .topnav { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--tarjeta); flex-direction: column; align-items: stretch; padding: 12px 24px 16px; border-bottom: 1px solid var(--borde); box-shadow: var(--sombra-flot); }
   .topnav.open { display: flex; }
-  .topnav a:not(.btn) { padding: 12px; font-size: 16px; }
+  .topnav a:not(.btn), .topnav-btn { padding: 12px; font-size: 16px; }
   .topnav .btn { margin-top: 6px; }
   /* Resultados de búsqueda: con el filtro al lado no caben 4 columnas por servicio. */
   .result-services li { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -518,7 +526,7 @@ img, svg { display: block; }
   .offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .biz-layout, .book-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
-  .topnav a:not(.btn) { padding: 8px; }
+  .topnav a:not(.btn), .topnav-btn { padding: 8px; }
 }
 
 /* Celular */
@@ -534,7 +542,7 @@ img, svg { display: block; }
   .menu-btn { display: inline-flex; }
   .topnav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--tarjeta); flex-direction: column; align-items: stretch; padding: 12px 16px 16px; border-bottom: 1px solid var(--borde); box-shadow: var(--sombra-flot); }
   .topnav.open { display: flex; }
-  .topnav a:not(.btn) { padding: 12px; font-size: 16px; }
+  .topnav a:not(.btn), .topnav-btn { padding: 12px; font-size: 16px; }
   .topnav .btn { margin-top: 6px; }
 
   .hero-in { padding: 36px 16px 32px; gap: 14px; }

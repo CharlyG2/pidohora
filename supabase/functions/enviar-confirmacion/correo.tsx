@@ -70,6 +70,15 @@ export function CorreoConfirmacion(d: DatosCorreo) {
                 Cancelar
               </Button>
             </Section>
+            {d.linkCrearCuenta ? (
+              <Text style={{ fontSize: 14, color: c.carbon, margin: '20px 0 0', textAlign: 'center' }}>
+                ¿Quieres ver todas tus horas en un solo lugar?{' '}
+                <a href={d.linkCrearCuenta} style={{ color: c.boton, fontWeight: 700 }}>
+                  Crea tu cuenta con este correo
+                </a>
+                . Es opcional y no necesitas contraseña.
+              </Text>
+            ) : null}
           </Section>
           <Hr style={{ borderColor: c.borde, margin: '24px 0 12px' }} />
           <Text style={{ fontSize: 12, color: c.suave, margin: 0, textAlign: 'center' }}>
