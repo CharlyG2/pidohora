@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatCLP, formatDateLong, formatDuration, formatTime, nextDays, sameDay } from '@pidohora/core/utils';
 import { Icon } from '../icons';
-import { busyIntervals, createBooking, hasSession, LiveError, manageLink, startGuestSession, type Busy } from '../lib/live';
+import { bookingByToken, busyIntervals, createBooking, hasSession, LiveError, manageLink, sendConfirmationEmail, startGuestSession, type Busy, type EmailResult } from '../lib/live';
 import { BOOKINGS_ENABLED } from '../site';
 import { bookableDays, emailLooksOk, freeSlots, phoneLooksOk, windowText, type Slot } from '../slots';
 import { href, notifyBookingsChanged, useBusiness } from '../state';
@@ -382,6 +382,21 @@ function BookingDone({ b, done, cancelWindow }: { b: NonNullable<ReturnType<type
   const pro = b.professionals.find((p) => p.id === done.slot.proId);
   const link = manageLink(done.token);
   const [copied, setCopied] = useState(false);
+  // C-1: la reserva llega al correo. Mientras se envía no se muestra nada para copiar; si el correo
+  // no sale (por ejemplo, el envío aún no está configurado), se vuelve a mostrar el link.
+  const [email, setEmail] = useState<EmailResult | null>(null);
+  const [shortCode, setShortCode] = useState('');
+  useEffect(() => {
+    let alive = true;
+    void sendConfirmationEmail(done.token).then((r) => alive && setEmail(r));
+    bookingByToken(done.token).then(
+      (bk) => alive && setShortCode(bk.shortCode),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [done.token]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -420,7 +435,29 @@ function BookingDone({ b, done, cancelWindow }: { b: NonNullable<ReturnType<type
             <dt>Total</dt>
             <dd>{formatCLP(done.total)} · Pagas en el local</dd>
           </div>
+          {shortCode && (
+            <div>
+              <dt>ID de la reserva</dt>
+              <dd>
+                <b className="short-code">{shortCode}</b>
+              </dd>
+            </div>
+          )}
         </dl>
+        {email === null && (
+          <p className="muted" aria-busy="true">
+            Enviando la confirmación a tu correo…
+          </p>
+        )}
+        {email?.sent && (
+          <p className="note ok" role="status">
+            <Icon name="check" size={16} />
+            <span>
+              Te enviamos la reserva a <b>{email.to}</b>. Desde ese correo puedes cambiarla o cancelarla (hasta {windowText(cancelWindow)} antes).
+            </span>
+          </p>
+        )}
+        {email && !email.sent && (
         <div className="manage-link">
           <p>
             <b>Guarda este link.</b> Con él puedes ver, cambiar o cancelar tu hora (hasta {windowText(cancelWindow)} antes), sin crear una cuenta.
@@ -431,8 +468,9 @@ function BookingDone({ b, done, cancelWindow }: { b: NonNullable<ReturnType<type
               {copied ? 'Copiado' : 'Copiar'}
             </button>
           </div>
-          <p className="muted small">Versión de prueba: por ahora no enviamos correos, así que este link es la forma de volver a tu reserva.</p>
+          <p className="muted small">No pudimos enviarte el correo de confirmación, así que este link es la forma de volver a tu reserva.</p>
         </div>
+        )}
         <div className="row center">
           <Link className="btn" href={href({ name: 'mine' })}>
             Ver mis horas

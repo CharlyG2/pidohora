@@ -1,0 +1,16 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
+    "@react-email/components": "npm:@react-email/components@1.0.12",
+    "react": "npm:react@19.3.1",
+    "react/": "npm:/react@19.3.1/",
+    "react-dom": "npm:react-dom@19.3.0",
+    "react-dom/": "npm:/react-dom@19.3.0/",
+    "@types/react": "npm:@types/react@19.3.3"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react"
+  }
+}

@@ -111,6 +111,8 @@ export type MyBooking = {
   end: Date;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
   total: number;
+  /** ID corto de 6 caracteres para dictar por teléfono (C-1). */
+  shortCode: string;
 };
 
 /** Las reservas de la persona de este navegador, en todos los negocios. */
@@ -128,6 +130,7 @@ export async function myBookings(): Promise<MyBooking[]> {
     end: new Date(r.ends_at as string),
     status: r.status as MyBooking['status'],
     total: r.total_clp as number,
+    shortCode: r.short_code as string,
   }));
 }
 
@@ -148,6 +151,7 @@ export type LinkedBooking = {
   end: Date;
   blockedMin: number;
   status: MyBooking['status'];
+  shortCode: string;
 };
 
 /** Link completo para guardar o compartir. El código va después de "#": el navegador no lo envía a ningún servidor. */
@@ -170,6 +174,7 @@ export async function bookingByToken(token: string): Promise<LinkedBooking> {
     end: new Date(r.ends_at as string),
     blockedMin: r.blocked_minutes as number,
     status: r.status as MyBooking['status'],
+    shortCode: r.short_code as string,
   };
 }
 
@@ -181,4 +186,37 @@ export async function cancelByToken(token: string): Promise<void> {
 export async function rescheduleByToken(token: string, start: Date): Promise<void> {
   const { error } = await db().rpc('reschedule_booking_by_token', { p_token: token, p_new_starts_at: start.toISOString() });
   if (error) fail(error, 'No pudimos cambiar la hora. Intenta de nuevo.');
+}
+
+// ---------- Correo de confirmación (C-1) ----------
+
+/** Qué pasó con el correo de confirmación. "correo" viene oculto (an•••@gmail.com). */
+export type EmailResult = { sent: true; to: string } | { sent: false };
+
+/**
+ * Pide a la Edge Function "enviar-confirmacion" que envíe el correo de la reserva. Solo se envía con el
+ * código secreto que devolvió create_booking, a la dirección guardada en la reserva y una sola vez.
+ * Si algo falla, la web vuelve a mostrar el link para copiarlo (así nadie pierde su reserva).
+ */
+const emailRequests = new Map<string, Promise<EmailResult>>();
+
+export function sendConfirmationEmail(token: string): Promise<EmailResult> {
+  // Una sola llamada por reserva, aunque la pantalla se dibuje dos veces.
+  let p = emailRequests.get(token);
+  if (!p) {
+    p = requestEmail(token);
+    emailRequests.set(token, p);
+  }
+  return p;
+}
+
+async function requestEmail(token: string): Promise<EmailResult> {
+  try {
+    const { data, error } = await db().functions.invoke('enviar-confirmacion', { body: { token } });
+    if (error) return { sent: false };
+    const r = data as { estado?: string; correo?: string };
+    return r?.estado === 'enviado' && r.correo ? { sent: true, to: r.correo } : { sent: false };
+  } catch {
+    return { sent: false };
+  }
 }
