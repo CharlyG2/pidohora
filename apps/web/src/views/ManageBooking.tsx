@@ -20,7 +20,7 @@ const STATUS: Record<LinkedBooking['status'], string> = {
 };
 
 /** Ver, cambiar o cancelar una reserva con el link secreto, sin iniciar sesión (E2-3). */
-export default function ManageBooking({ token }: { token: string }) {
+export default function ManageBooking({ token, action = null }: { token: string; action?: 'editar' | 'cancelar' | null }) {
   const [bk, setBk] = useState<LinkedBooking | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -68,6 +68,7 @@ export default function ManageBooking({ token }: { token: string }) {
     <BookingCard
       bk={bk}
       token={token}
+      action={notice ? null : action}
       notice={notice}
       onChanged={async (msg) => {
         setNotice(msg);
@@ -78,7 +79,19 @@ export default function ManageBooking({ token }: { token: string }) {
   );
 }
 
-function BookingCard({ bk, token, notice, onChanged }: { bk: LinkedBooking; token: string; notice: string; onChanged: (msg: string) => Promise<void> }) {
+function BookingCard({
+  bk,
+  token,
+  action,
+  notice,
+  onChanged,
+}: {
+  bk: LinkedBooking;
+  token: string;
+  action: 'editar' | 'cancelar' | null;
+  notice: string;
+  onChanged: (msg: string) => Promise<void>;
+}) {
   const b = useBusiness(bk.businessSlug);
   const [mode, setMode] = useState<'view' | 'move' | 'cancel'>('view');
   const [actionError, setActionError] = useState('');
@@ -86,6 +99,20 @@ function BookingCard({ bk, token, notice, onChanged }: { bk: LinkedBooking; toke
   const active = bk.status === 'confirmed' || bk.status === 'pending';
   const windowMin = b?.rules?.cancelWindowMin ?? 120;
   const canChange = active && bk.start.getTime() - Date.now() > windowMin * 60_000;
+
+  // Al llegar desde el botón "Editar" o "Cancelar" del correo, se abre ese paso una sola vez.
+  // Cancelar igual pide confirmar con "Sí, cancelar": abrir el link no cancela nada.
+  const [actionUsed, setActionUsed] = useState(false);
+  useEffect(() => {
+    if (actionUsed || !action || !canChange) return;
+    if (action === 'cancelar') {
+      setMode('cancel');
+      setActionUsed(true);
+    } else if (b?.dbId) {
+      setMode('move');
+      setActionUsed(true);
+    }
+  }, [action, actionUsed, canChange, b?.dbId]);
 
   const run = async (fn: () => Promise<void>, msg: string) => {
     setWorking(true);
@@ -128,6 +155,12 @@ function BookingCard({ bk, token, notice, onChanged }: { bk: LinkedBooking; toke
           <div>
             <dt>Servicios</dt>
             <dd>{bk.services.join(' + ')}</dd>
+          </div>
+          <div>
+            <dt>ID de la reserva</dt>
+            <dd>
+              <b className="short-code">{bk.shortCode}</b>
+            </dd>
           </div>
           <div>
             <dt>Estado</dt>

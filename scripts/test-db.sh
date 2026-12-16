@@ -33,6 +33,7 @@ echo "== Pruebas"
 "${PSQL[@]}" -f supabase/tests/01_datos_de_prueba.sql >/dev/null
 "${PSQL[@]}" -f supabase/tests/10_pruebas.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  //'
 "${PSQL[@]}" -f supabase/tests/20_etapa2.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  //'
+"${PSQL[@]}" -f supabase/tests/30_c1_id_corto.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  //'
 
 echo "== Dos reservas a la misma hora, al mismo tiempo"
 # Dos sesiones intentan tomar la misma hora: la primera espera 2 segundos antes de confirmar.

@@ -76,7 +76,9 @@ export default function MyBookings() {
             {bk.services.join(' + ')} · con {bk.staffName}
             {biz?.address ? ` · ${biz.address}` : ''}
           </p>
-          <span className={'badge ' + st.tone}>{st.text}</span> <span className="muted small">{formatCLP(bk.total)} · pagas en el local</span>
+          <span className={'badge ' + st.tone}>{st.text}</span> <span className="muted small">
+            {formatCLP(bk.total)} · pagas en el local · ID <b className="short-code">{bk.shortCode}</b>
+          </span>
         </div>
         <div className="booking-actions">
           {biz && (
