@@ -330,6 +330,10 @@ img, svg { display: block; }
 .manage-link-row { display: flex; gap: 8px; min-width: 0; }
 .manage-link-row input { flex: 1; min-width: 0; font-size: 14px; padding: 8px 10px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); }
 .note.ok { background: var(--exito-suave); color: var(--exito); display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.done .note.ok { width: 100%; max-width: 520px; text-align: left; align-items: flex-start; }
+.done .note.ok svg { flex: none; margin-top: 2px; }
+/* ID corto de la reserva (C-1): se dicta por teléfono, por eso va espaciado y en letra de ancho fijo. */
+.short-code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.12em; }
 .captcha-wrap { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; min-height: 65px; }
 .captcha { max-width: 100%; overflow: hidden; }
 .manage-actions { margin: 16px 0 8px; }

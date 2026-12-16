@@ -79,6 +79,23 @@ jobs:
       - name: Aplicar migraciones y correr las pruebas
         run: bash scripts/test-db.sh
 
+  correo:
+    name: Correo de confirmación — Edge Function (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Deno se instala desde npm con versión fija (el mismo que usa Supabase: Deno 2).
+      - name: Tipos y pruebas de la función (sin conexión, sin enviar correos)
+        run: |
+          npx --yes deno@2.9.9 check --config supabase/functions/enviar-confirmacion/deno.json supabase/functions/enviar-confirmacion/index.ts
+          npx --yes deno@2.9.9 test --allow-env --config supabase/functions/enviar-confirmacion/deno.json supabase/functions/enviar-confirmacion/
+
   secretos:
     name: Seguridad — sin llaves secretas en la app ni en la web
     runs-on: ubuntu-latest

@@ -13,7 +13,7 @@ Next.js 16 (App Router). Antes de tocar código de Next.js, leer la guía de la 
 | `/negocio/<slug>/` | Ficha pública del negocio, para Google | Al publicar, una por negocio publicado |
 | `/reservar/<slug>/` | Reserva de invitado en Supabase, con captcha | En el navegador; Google no la indexa |
 | `/mis-horas/` | Horas de la persona de este navegador (`my_bookings`) | En el navegador; Google no la indexa |
-| `/mi-reserva/#<código>` | Ver, cambiar o cancelar una reserva con su link secreto | En el navegador; Google no la indexa |
+| `/mi-reserva/#<código>` | Ver, cambiar o cancelar una reserva con su link secreto. `?accion=editar` o `?accion=cancelar` (botones del correo) abren ese paso; cancelar siempre pide confirmar | En el navegador; Google no la indexa |
 | `/contacto/` | Correo de contacto (hola@pidohora.cl) | Al publicar |
 | `/privacidad/` | Privacidad y tratamiento de datos (texto provisional; el final lo define Charles con un abogado) | Al publicar |
 | `/terminos/` | Términos y Condiciones (borrador de Notion del 15-12-2026; lo "Por confirmar" se ve marcado) | Al publicar |
@@ -54,8 +54,11 @@ Todo lo que pasa en el navegador está en `src/lib/live.ts` (cliente `@supabase/
    sin ella no se puede confirmar. Es la única casilla de este tipo en la web.
    Luego `create_booking` guarda la reserva con `p_accept_privacy = true` (la base anota la fecha en
    `customers.privacy_accepted_at`); el precio lo calcula la base.
-3. **Link de gestión:** la pantalla final muestra `…/mi-reserva/#<código>` para copiar. El código va después de
-   `#`, así el navegador nunca lo envía a un servidor. Por ahora no se envían correos (falta la Edge Function).
+3. **Correo de confirmación (C-1, 16-12-2026):** la pantalla final llama a la Edge Function `enviar-confirmacion`
+   (ver [correo.md](correo.md)), que envía la reserva al correo con los botones "Editar" y "Cancelar". La pantalla dice
+   a qué correo se envió (oculto: `an•••@gmail.com`) y muestra el ID corto de la reserva. **Si el correo no sale**, la
+   pantalla vuelve a mostrar el link `…/mi-reserva/#<código>` para copiar, así nadie pierde el acceso a su reserva.
+   El código va después de `#`, así el navegador nunca lo envía a un servidor.
 4. **Mis horas:** `my_bookings` con la sesión de este navegador; cancelar usa `cancel_booking`.
 5. Errores de la base (`PH001`–`PH006`) se muestran con su mensaje en español; cualquier otro, con un mensaje general.
 
