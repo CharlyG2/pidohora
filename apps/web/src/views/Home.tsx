@@ -9,6 +9,7 @@ import { LocationButton } from '../shell';
 import { categoryIcon, Icon } from '../icons';
 import { href, useBusinesses, useGo, isNear, promoOf, useDistance, usePlace } from '../state';
 import { BusinessCard, Photo, Rail, Rating, Section, minPrice } from '../ui';
+import { matches } from './Search';
 
 /** Tarjeta ancha para "Nuevos": foto al lado y el negocio como protagonista (distinta de la de "Cerca de ti"). */
 function NewBusinessCard({ b, km }: { b: Business; km: number }) {
@@ -38,6 +39,13 @@ function NewBusinessCard({ b, km }: { b: Business; km: number }) {
 
 const POPULAR = ['Corte de pelo', 'Manicure', 'Masaje', 'Limpieza facial', 'Kinesiología', 'Baño de mascota'];
 
+// Cómo se reserva (M-5). Texto provisional: el final lo entrega Charles.
+const HOW = [
+  ['Busca', 'Escribe qué quieres reservar y elige tu comuna.'],
+  ['Elige día y hora', 'Ves las horas libres del negocio y del profesional que prefieras.'],
+  ['Listo', 'Confirmas con tu nombre y correo, sin llamar y sin crear una cuenta.'],
+] as const;
+
 export default function Home() {
   const businesses = useBusinesses();
   const go = useGo();
@@ -54,9 +62,11 @@ export default function Home() {
   const rest = byDistance.filter((x) => !x.b.isNew && !promoOf(x.b));
   const nearSorted = rest.filter((x) => isNear(x.km)).sort((a, b) => b.b.visits - a.b.visits).map((x) => x.b);
   const closest = rest.map((x) => x.b);
-  const comunas = Object.entries(
-    businesses.reduce<Record<string, number>>((acc, b) => ({ ...acc, [b.comuna]: (acc[b.comuna] ?? 0) + 1 }), {}),
-  ).sort((a, b) => b[1] - a[1]);
+  // M-5: el inicio no promete más de lo que hay publicado. Solo se muestran rubros y búsquedas con resultados.
+  const liveCats = categories.filter((c) => businesses.some((b) => b.category === c.id));
+  const popular = POPULAR.filter((p) => businesses.some((b) => matches(b, p)));
+  const heroCats = liveCats.slice(0, 5).map((c) => c.label.toLowerCase());
+  const heroList = heroCats.length > 1 ? `${heroCats.slice(0, -1).join(', ')}${liveCats.length > 5 ? ', ' + heroCats.at(-1) + ' y más' : ' y ' + heroCats.at(-1)}` : heroCats[0];
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -73,7 +83,9 @@ export default function Home() {
           <h1 className="hero-title">
             Reserva tu hora <span>cerca de ti</span>, sin llamar ni esperar.
           </h1>
-          <p className="hero-sub">Barberías, peluquerías, uñas, spa, salud, mascotas y más. Eliges el día, la hora y listo.</p>
+          <p className="hero-sub">
+            {heroList ? `${heroList[0].toUpperCase()}${heroList.slice(1)}. ` : ''}Eliges el día, la hora y listo.
+          </p>
           <form className="hero-search" onSubmit={submit} role="search">
             <label className="hero-field">
               <Icon name="search" />
@@ -85,28 +97,46 @@ export default function Home() {
               Buscar
             </button>
           </form>
-          <div className="hero-popular">
-            <span>Lo más buscado:</span>
-            {POPULAR.map((p) => (
-              <Link key={p} className="chip light" href={href({ name: 'search', q: p, cat: '' })}>
-                {p}
-              </Link>
-            ))}
-          </div>
+          {popular.length > 0 && (
+            <div className="hero-popular">
+              <span>Lo más buscado:</span>
+              {popular.map((p) => (
+                <Link key={p} className="chip light" href={href({ name: 'search', q: p, cat: '' })}>
+                  {p}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       <div className="container">
-        <Section title="Categorías">
-          <div className="cats">
-            {categories.map((c, i) => (
-              <Link key={c.id} className="cat" href={href({ name: 'search', q: '', cat: c.id })} style={{ background: softTints[i % softTints.length].bg, color: softTints[i % softTints.length].ink }}>
-                <Icon name={categoryIcon[c.id] ?? 'store'} size={26} />
-                <span>{c.label}</span>
-              </Link>
+        <Section title="Cómo reservar">
+          <ol className="steps">
+            {HOW.map(([t, d], i) => (
+              <li key={t}>
+                <span className="step-n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="h3">{t}</h3>
+                <p className="muted">{d}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </Section>
+
+        {liveCats.length > 0 && (
+          <Section title="Categorías">
+            <div className="cats">
+              {liveCats.map((c, i) => (
+                <Link key={c.id} className="cat" href={href({ name: 'search', q: '', cat: c.id })} style={{ background: softTints[i % softTints.length].bg, color: softTints[i % softTints.length].ink }}>
+                  <Icon name={categoryIcon[c.id] ?? 'store'} size={26} />
+                  <span>{c.label}</span>
+                </Link>
+              ))}
+            </div>
+          </Section>
+        )}
 
         {/* Si todos los negocios ya salen en "Nuevos" u "Ofertas", esta sección quedaría vacía: no se muestra. */}
         {rest.length > 0 && (
@@ -117,7 +147,7 @@ export default function Home() {
                 ? place.source === 'gps'
                   ? `Cerca de ${place.label}, según tu ubicación actual.`
                   : `Cerca de ${place.label}, la comuna que elegiste.`
-                : `Cerca de ${place.label}. Elige tu comuna arriba para ver lo que tienes más cerca.`
+                : `Cerca de ${place.label}. Elige tu comuna en la búsqueda para ver lo que tienes más cerca.`
             }
             action={
               <Link className="link" href={href({ name: 'search', q: '', cat: '' })}>
@@ -163,16 +193,6 @@ export default function Home() {
             </div>
           </Section>
         )}
-
-        <Section title="Explora por comuna">
-          <div className="comuna-chips">
-            {comunas.map(([c, n]) => (
-              <Link key={c} className="chip" href={href({ name: 'search', q: c, cat: '' })}>
-                <Icon name="pin" size={15} /> {c} <span className="muted">{n}</span>
-              </Link>
-            ))}
-          </div>
-        </Section>
 
         <section className="promo-band">
           <div className="promo-band-text">

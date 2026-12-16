@@ -48,3 +48,6 @@ supabase/.branches/
 apps/web/.next/
 apps/web/out/
 apps/web/next-env.d.ts
+
+# Next.js lo crea solo al correr next dev (no es documentación del proyecto)
+apps/web/AGENTS.md

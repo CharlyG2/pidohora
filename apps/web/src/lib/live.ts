@@ -9,7 +9,7 @@ import { BASE_PATH, BOOKINGS_ENABLED, SUPABASE_KEY, SUPABASE_URL } from '../site
 
 let client: SupabaseClient | null = null;
 
-function db(): SupabaseClient {
+export function db(): SupabaseClient {
   if (!BOOKINGS_ENABLED) throw new LiveError('Las reservas no están disponibles en esta versión de la web.');
   // La sesión (también la de invitado) se guarda en este navegador para ver "Mis horas" después.
   client ??= createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pidohora-sesion' } });
@@ -28,7 +28,7 @@ export class LiveError extends Error {
 
 // Los errores de la base vienen con código PH001–PH006 y mensaje en español: esos se muestran tal cual.
 // Cualquier otro error puede traer detalles internos: se cambia por un mensaje general.
-function fail(error: { code?: string; message?: string } | null, fallback: string): never {
+export function fail(error: { code?: string; message?: string } | null, fallback: string): never {
   if (error?.code?.startsWith('PH') && error.message) throw new LiveError(error.message, error.code);
   if (error?.code === 'captcha_failed' || /captcha/i.test(error?.message ?? '')) {
     throw new LiveError('No pudimos comprobar que no eres un robot. Vuelve a marcar la casilla e intenta de nuevo.', 'captcha');
@@ -36,7 +36,7 @@ function fail(error: { code?: string; message?: string } | null, fallback: strin
   throw new LiveError(fallback);
 }
 
-const GENERIC = 'Algo salió mal. Revisa tu conexión e intenta de nuevo.';
+export const GENERIC = 'Algo salió mal. Revisa tu conexión e intenta de nuevo.';
 
 /** ¿Hay una sesión (de invitado o con cuenta) en este navegador? */
 export async function hasSession(): Promise<boolean> {

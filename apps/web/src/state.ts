@@ -165,8 +165,18 @@ export type Route =
   | { name: 'home' }
   | { name: 'search'; q: string; cat: string }
   | { name: 'business'; id: string }
-  | { name: 'book'; id: string; service?: string }
+  | {
+      name: 'book';
+      id: string;
+      service?: string;
+      /** Profesional ya elegido (M-7, "Volver a reservar"). */
+      pro?: string;
+      /** "Volver a reservar": qué ya no está activo ("servicio", "profesional" o ambos, separados por coma). */
+      again?: string;
+    }
   | { name: 'mine' }
+  | { name: 'myData' }
+  | { name: 'login'; back?: string }
   | { name: 'pro' }
   | { name: 'pricing' }
   | { name: 'contact' }
@@ -188,10 +198,20 @@ export function href(r: Route): string {
     }
     case 'business':
       return '/negocio/' + encodeURIComponent(r.id);
-    case 'book':
-      return '/reservar/' + encodeURIComponent(r.id) + (r.service ? '?servicio=' + encodeURIComponent(r.service) : '');
+    case 'book': {
+      const qs = new URLSearchParams();
+      if (r.service) qs.set('servicio', r.service);
+      if (r.pro) qs.set('profesional', r.pro);
+      if (r.again) qs.set('repetir', r.again);
+      const s = qs.toString();
+      return '/reservar/' + encodeURIComponent(r.id) + (s ? '?' + s : '');
+    }
     case 'mine':
       return '/mis-horas';
+    case 'myData':
+      return '/mis-datos';
+    case 'login':
+      return '/entrar' + (r.back ? '?volver=' + encodeURIComponent(r.back) : '');
     case 'pro':
       return '/negocios';
     case 'pricing':

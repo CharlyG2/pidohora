@@ -13,6 +13,8 @@ export type DatosCorreo = {
   nombreCliente: string;
   linkEditar: string;
   linkCancelar: string;
+  /** M-8: link para crear la cuenta con el mismo correo. Vacío si la persona ya tiene cuenta. */
+  linkCrearCuenta: string;
 };
 
 /** "martes 22 de diciembre" y "10:30", en la hora del negocio (no la del servidor). */
@@ -28,12 +30,13 @@ export function fechaYHora(inicioIso: string, zonaHoraria: string): { fecha: str
  * (ni al de la web ni a quien registre visitas). "accion" solo abre el paso correspondiente en la
  * página; cancelar siempre pide confirmar con un botón, así un antivirus que abra el link no cancela nada.
  */
-export function linksGestion(sitio: string, token: string): { editar: string; cancelar: string } {
+export function linksGestion(sitio: string, token: string): { editar: string; cancelar: string; crearCuenta: string } {
   if (!/^[0-9a-f]{64}$/.test(token)) throw new Error('Código de gestión inválido');
   const base = sitio.replace(/\/+$/, '');
   return {
     editar: `${base}/mi-reserva/?accion=editar#${token}`,
     cancelar: `${base}/mi-reserva/?accion=cancelar#${token}`,
+    crearCuenta: `${base}/entrar/?volver=%2Fmis-horas%2F`,
   };
 }
 
@@ -71,6 +74,8 @@ export function textoPlano(d: DatosCorreo): string {
     `Cambiar la hora: ${d.linkEditar}`,
     `Cancelar: ${d.linkCancelar}`,
     '',
+    d.linkCrearCuenta ? `¿Quieres ver todas tus horas en un solo lugar? Crea tu cuenta con este correo: ${d.linkCrearCuenta}` : null,
+    d.linkCrearCuenta ? '' : null,
     'PidoHora',
   ]
     .filter((l) => l !== null)

@@ -8,6 +8,7 @@ import { cancelBooking, LiveError, myBookings, type MyBooking } from '../lib/liv
 import { BOOKINGS_ENABLED } from '../site';
 import { href, notifyBookingsChanged, useBusinesses } from '../state';
 import { Empty, Modal, Photo } from '../ui';
+import { againHref } from '../lib/again';
 
 const STATUS: Record<MyBooking['status'], { text: string; tone: string }> = {
   pending: { text: 'Por confirmar', tone: 'warn' },
@@ -82,7 +83,7 @@ export default function MyBookings() {
         </div>
         <div className="booking-actions">
           {biz && (
-            <Link className={'btn sm ' + (isPast ? 'sec' : 'white')} href={href({ name: 'book', id: biz.id })}>
+            <Link className={'btn sm ' + (isPast ? 'sec' : 'white')} href={isPast ? againHref(biz, bk) : href({ name: 'book', id: biz.id })}>
               {isPast ? 'Volver a reservar' : 'Reservar otra'}
             </Link>
           )}
@@ -118,7 +119,7 @@ export default function MyBookings() {
           title="Aún no tienes horas reservadas"
           text={
             BOOKINGS_ENABLED
-              ? 'Cuando reserves desde este navegador, tus horas aparecen aquí. Si reservaste en otro lado, usa el link de tu reserva.'
+              ? 'Cuando reserves con el correo de tu cuenta, tus horas aparecen aquí, también las que hiciste sin cuenta.'
               : 'Las reservas todavía no están activas en esta versión de la web.'
           }
           action={

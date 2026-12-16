@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import type { Business } from '@pidohora/core/data';
 import { ButtonLink } from './ds';
 import { Icon } from './icons';
-import { BusinessesProvider, href, hydrateState, notePageView, useAppState, useGo, usePlace } from './state';
+import { BusinessesProvider, href, hydrateState, notePageView, usePlace } from './state';
 import { LocationPicker } from './ui';
 import { useMotion } from './motion';
+import { signOut, useAccount } from './lib/account';
 
 export function Logo() {
   return (
@@ -48,44 +49,58 @@ export function LocationButton({ light }: { light?: boolean }) {
   );
 }
 
-function HeaderSearch() {
-  const go = useGo();
-  const [q, setQ] = useState('');
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    go({ name: 'search', q: q.trim(), cat: '' });
-  };
-  return (
-    <form className="search header-search" onSubmit={submit} role="search">
-      <Icon name="search" size={18} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un servicio o negocio" aria-label="Busca un servicio o negocio" />
-    </form>
-  );
-}
-
-function Header({ onHome }: { onHome: boolean }) {
-  const { upcoming } = useAppState();
+/**
+ * Menú superior (pedido del 16-12-2026, M-1, M-3 y M-9).
+ * - Sin sesión (o con sesión de invitado): logo, "Iniciar sesión" y la acción destacada.
+ * - Con cuenta: "Mis horas", "Mis datos" y "Cerrar sesión", y la acción destacada. La entrada a "Mis negocios"
+ *   (para cuentas con membresía) se agrega cuando exista el Modo Business (Etapa 3).
+ * La búsqueda y la comuna viven en el inicio; "Precios" está en la página para negocios y en el pie.
+ * En las páginas para negocios la acción destacada lleva al mismo destino que su botón principal.
+ */
+function Header({ onHome, forOwners }: { onHome: boolean; forOwners: boolean }) {
   const [menu, setMenu] = useState(false);
+  const account = useAccount();
+  const router = useRouter();
+  const close = () => setMenu(false);
+  const logout = async () => {
+    close();
+    const done = signOut();
+    router.push('/');
+    await done;
+  };
   return (
     <header className={'topbar' + (onHome ? ' on-home' : '')}>
       <div className="container topbar-in">
         <Logo />
-        {!onHome && <HeaderSearch />}
         <div className="topbar-spacer" />
-        <LocationButton />
         <nav className={'topnav' + (menu ? ' open' : '')} aria-label="Principal">
-          <Link href={href({ name: 'mine' })} onClick={() => setMenu(false)}>
-            <Icon name="calendar" size={18} /> Mis horas{upcoming > 0 && <span className="count">{upcoming}</span>}
-          </Link>
-          <Link href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
-            <Icon name="store" size={18} /> Para negocios
-          </Link>
-          <Link href={href({ name: 'pricing' })} onClick={() => setMenu(false)}>
-            <Icon name="tag" size={18} /> Precios
-          </Link>
-          <ButtonLink size="sm" icon="search" href={href({ name: 'search', q: '', cat: '' })}>
-            Reservar una hora
-          </ButtonLink>
+          {account.status === 'account' ? (
+            <>
+              <Link href={href({ name: 'mine' })} onClick={close}>
+                <Icon name="calendar" size={18} /> Mis horas
+              </Link>
+              <Link href={href({ name: 'myData' })} onClick={close}>
+                <Icon name="user" size={18} /> Mis datos
+              </Link>
+              <button type="button" className="topnav-btn" onClick={() => void logout()}>
+                <Icon name="x" size={18} /> Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <Link href={href({ name: 'login' })} onClick={close}>
+              <Icon name="user" size={18} /> Iniciar sesión
+            </Link>
+          )}
+          {forOwners ? (
+            // Texto provisional: lo define Charles (M-9).
+            <ButtonLink size="sm" icon="store" href={href({ name: 'soon', what: 'negocios' })}>
+              Empieza gratis
+            </ButtonLink>
+          ) : (
+            <ButtonLink size="sm" icon="store" href={href({ name: 'pro' })}>
+              Para negocios
+            </ButtonLink>
+          )}
         </nav>
         <button type="button" className="iconbtn menu-btn" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
           <Icon name={menu ? 'x' : 'menu'} />
@@ -139,7 +154,7 @@ export function Shell({ businesses, isDemo, children }: { businesses: Business[]
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>
         Saltar al contenido
       </button>
-      <Header onHome={pathname === '/'} />
+      <Header onHome={pathname === '/'} forOwners={/^\/(negocios|precios)(\/|$)/.test(pathname)} />
       <main id="contenido" tabIndex={-1}>
         {children}
       </main>

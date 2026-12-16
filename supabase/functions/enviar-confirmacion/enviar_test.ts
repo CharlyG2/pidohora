@@ -18,6 +18,7 @@ const reserva: Reserva = {
   idCorto: 'K7PQ4M',
   nombreCliente: 'Ana',
   correo: 'ana.prueba@gmail.com',
+  tieneCuenta: false,
 };
 
 function falso(over: Partial<Dependencias> = {}) {
@@ -87,7 +88,7 @@ Deno.test('el correo trae negocio, servicio, profesional, fecha, hora, ID y los 
   assert(!m.html.includes(TOKEN));
   assertStringIncludes(m.texto, 'ID de la reserva: K7PQ4M');
   assertEquals(asunto(reserva), m.asunto);
-  assertStringIncludes(textoPlano({ ...reserva, linkEditar: 'e', linkCancelar: 'c' }), 'Profesional: Beto');
+  assertStringIncludes(textoPlano({ ...reserva, linkEditar: 'e', linkCancelar: 'c', linkCrearCuenta: '' }), 'Profesional: Beto');
 });
 
 Deno.test('se envía una sola vez por reserva', async () => {
@@ -119,6 +120,17 @@ Deno.test('si Resend falla, el aviso queda como fallido y la web se entera', asy
 
 Deno.test('el correo se muestra oculto en la web', () => {
   assertEquals(correoOculto('ana.prueba@gmail.com'), 'an•••@gmail.com');
+});
+
+Deno.test('M-8: el correo invita a crear cuenta solo a quien no la tiene', async () => {
+  const sin = falso();
+  await procesar(TOKEN, sin.deps);
+  assertStringIncludes(sin.enviados[0].html, 'Crea tu cuenta con este correo');
+  assertStringIncludes(sin.enviados[0].html, '/entrar/?volver=%2Fmis-horas%2F');
+  const con = falso({ reservaPorToken: () => Promise.resolve({ ...reserva, tieneCuenta: true }) });
+  await procesar(TOKEN, con.deps);
+  assert(!con.enviados[0].html.includes('Crea tu cuenta'));
+  assert(!con.enviados[0].texto.includes('Crea tu cuenta'));
 });
 
 Deno.test('la comuna no se repite si la dirección ya la trae', () => {

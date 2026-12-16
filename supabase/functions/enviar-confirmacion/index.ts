@@ -54,7 +54,7 @@ function dependencias(): Dependencias {
         .from('bookings')
         .select(
           'id, business_id, starts_at, short_code, ' +
-            'businesses(name, timezone), staff(display_name), branches(address, comuna), customers(full_name, email), ' +
+            'businesses(name, timezone), staff(display_name), branches(address, comuna), customers(full_name, email, user_id), ' +
             'booking_services(name, position)',
         )
         .eq('id', t.booking_id)
@@ -62,6 +62,12 @@ function dependencias(): Dependencias {
       if (e2) throw new Error(`reserva: ${e2.message}`);
       // deno-lint-ignore no-explicit-any
       const r = b as any;
+      // ¿La ficha es de una cuenta real? (las sesiones de invitado son anónimas)
+      let tieneCuenta = false;
+      if (r.customers.user_id) {
+        const { data: u } = await db.auth.admin.getUserById(r.customers.user_id);
+        tieneCuenta = !!u?.user && !u.user.is_anonymous && !!u.user.email_confirmed_at;
+      }
       const direccion = unirDireccion(r.branches?.address, r.branches?.comuna);
       return {
         bookingId: r.id,
@@ -75,6 +81,7 @@ function dependencias(): Dependencias {
         idCorto: r.short_code,
         nombreCliente: r.customers.full_name,
         correo: r.customers.email,
+        tieneCuenta,
       };
     },
 
