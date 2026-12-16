@@ -37,6 +37,17 @@ export function linksGestion(sitio: string, token: string): { editar: string; ca
   };
 }
 
+/** "Av. Providencia 1234" + "Providencia". Si la dirección ya trae la comuna, no se repite. */
+export function unirDireccion(direccion?: string | null, comuna?: string | null): string {
+  const d = (direccion ?? '').trim();
+  const c = (comuna ?? '').trim();
+  if (!c) return d;
+  if (!d) return c;
+  const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const partes = d.split(',').map((x) => sinTildes(x.trim()));
+  return partes.includes(sinTildes(c)) ? d : `${d}, ${c}`;
+}
+
 /** El asunto del correo. */
 export function asunto(d: Pick<DatosCorreo, 'negocio' | 'inicio' | 'zonaHoraria'>): string {
   const { fecha, hora } = fechaYHora(d.inicio, d.zonaHoraria);
