@@ -10,6 +10,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { type Dependencias, procesar, type Reserva } from './enviar.ts';
+import { unirDireccion } from './datos.ts';
 
 const ORIGENES = new Set([
   'https://charlyg2.github.io',
@@ -67,7 +68,7 @@ function dependencias(): Dependencias {
         const { data: u } = await db.auth.admin.getUserById(r.customers.user_id);
         tieneCuenta = !!u?.user && !u.user.is_anonymous && !!u.user.email_confirmed_at;
       }
-      const direccion = [r.branches?.address, r.branches?.comuna].filter((x: string | undefined) => x).join(', ');
+      const direccion = unirDireccion(r.branches?.address, r.branches?.comuna);
       return {
         bookingId: r.id,
         businessId: r.business_id,
