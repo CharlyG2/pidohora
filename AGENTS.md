@@ -45,3 +45,12 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Agents (subagents)
 
 Specialised Claude Code subagents live in `.claude/agents/` (`disenador-figma`, `figma-a-codigo`); the `/disenar` skill in `.claude/skills/disenar/` orchestrates them. The Figma MCP server is configured in `.mcp.json`. Explanation for the team: `docs/agentes.md`; how to build one: `docs/como-crear-un-agente.md`.
+
+## Firma de PRs y commits (orden de Charles, 2026-12-16)
+
+Todo commit y PR de este repositorio se firma como **Equipo PidoHora**:
+
+- Autor de los commits: `Equipo PidoHora <hola@pidohora.cl>`.
+- Los mensajes de commit y los cuerpos de PR terminan con `— Equipo PidoHora`.
+- No agregar "Generated with Claude Code", enlaces a sesiones de claude.ai, ni líneas `Co-Authored-By: Claude` o `Claude-Session`.
+- La historia ya unida en `main` no se reescribe (no se hace force push).
