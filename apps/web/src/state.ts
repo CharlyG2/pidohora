@@ -172,7 +172,7 @@ export type Route =
   | { name: 'contact' }
   | { name: 'privacy' }
   | { name: 'terms' }
-  | { name: 'soon'; what: 'negocios' | 'app' };
+  | { name: 'soon'; what: 'negocios' | 'app' | 'cuenta' };
 
 /** Dirección de cada página, sin el prefijo de publicación (next/link lo agrega solo). */
 export function href(r: Route): string {

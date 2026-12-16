@@ -5,13 +5,20 @@ import { Icon, type IconName } from '../../../icons';
 import BackButton from './back-button';
 
 // Pantallas "próximamente": a donde llevan los botones de lo que todavía no existe en la web
-// (Modo Business, app para el celular), en vez de mandar a la app antigua.
+// (Modo Business, app para el celular, cuentas de clientes), en vez de mandar a la app antigua.
 const PAGES = {
   negocios: {
     icon: 'store',
     kicker: 'PidoHora para negocios',
     title: 'El Modo Business llega pronto',
     text: 'Estamos construyendo la agenda para negocios: reservas, calendario por profesional, servicios, horarios y equipo. Llegará a esta misma web, sin descargar nada.',
+  },
+  // Texto provisional (lo define Charles). Se reemplaza por la pantalla de iniciar sesión en el PR de cuenta (M-2).
+  cuenta: {
+    icon: 'user',
+    kicker: 'Tu cuenta en PidoHora',
+    title: 'Iniciar sesión llega pronto',
+    text: 'Muy pronto podrás entrar con tu correo para ver y repetir tus reservas. Mientras tanto, puedes reservar sin crear una cuenta.',
   },
   app: {
     icon: 'phone',

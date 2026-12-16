@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import type { Business } from '@pidohora/core/data';
 import { ButtonLink } from './ds';
 import { Icon } from './icons';
-import { BusinessesProvider, href, hydrateState, notePageView, useAppState, useGo, usePlace } from './state';
+import { BusinessesProvider, href, hydrateState, notePageView, usePlace } from './state';
 import { LocationPicker } from './ui';
 import { useMotion } from './motion';
 
@@ -48,44 +48,34 @@ export function LocationButton({ light }: { light?: boolean }) {
   );
 }
 
-function HeaderSearch() {
-  const go = useGo();
-  const [q, setQ] = useState('');
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    go({ name: 'search', q: q.trim(), cat: '' });
-  };
-  return (
-    <form className="search header-search" onSubmit={submit} role="search">
-      <Icon name="search" size={18} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un servicio o negocio" aria-label="Busca un servicio o negocio" />
-    </form>
-  );
-}
-
-function Header({ onHome }: { onHome: boolean }) {
-  const { upcoming } = useAppState();
+/**
+ * Menú superior (pedido del 16-12-2026, M-1 y M-9). Sin sesión: logo, "Iniciar sesión" y la acción destacada.
+ * Ya no lleva buscador, comuna, "Mis horas", "Precios" ni "Reservar una hora": la búsqueda y la comuna
+ * viven en el inicio, y "Precios" está en la página para negocios y en el pie de página.
+ * En las páginas para negocios la acción destacada lleva al mismo destino que su botón principal.
+ */
+function Header({ onHome, forOwners }: { onHome: boolean; forOwners: boolean }) {
   const [menu, setMenu] = useState(false);
   return (
     <header className={'topbar' + (onHome ? ' on-home' : '')}>
       <div className="container topbar-in">
         <Logo />
-        {!onHome && <HeaderSearch />}
         <div className="topbar-spacer" />
-        <LocationButton />
         <nav className={'topnav' + (menu ? ' open' : '')} aria-label="Principal">
-          <Link href={href({ name: 'mine' })} onClick={() => setMenu(false)}>
-            <Icon name="calendar" size={18} /> Mis horas{upcoming > 0 && <span className="count">{upcoming}</span>}
+          {/* Mientras no existan las cuentas (PR de cuenta, M-2), lleva a una pantalla "llega pronto". */}
+          <Link href={href({ name: 'soon', what: 'cuenta' })} onClick={() => setMenu(false)}>
+            <Icon name="user" size={18} /> Iniciar sesión
           </Link>
-          <Link href={href({ name: 'pro' })} onClick={() => setMenu(false)}>
-            <Icon name="store" size={18} /> Para negocios
-          </Link>
-          <Link href={href({ name: 'pricing' })} onClick={() => setMenu(false)}>
-            <Icon name="tag" size={18} /> Precios
-          </Link>
-          <ButtonLink size="sm" icon="search" href={href({ name: 'search', q: '', cat: '' })}>
-            Reservar una hora
-          </ButtonLink>
+          {forOwners ? (
+            // Texto provisional: lo define Charles (M-9).
+            <ButtonLink size="sm" icon="store" href={href({ name: 'soon', what: 'negocios' })}>
+              Empieza gratis
+            </ButtonLink>
+          ) : (
+            <ButtonLink size="sm" icon="store" href={href({ name: 'pro' })}>
+              Para negocios
+            </ButtonLink>
+          )}
         </nav>
         <button type="button" className="iconbtn menu-btn" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
           <Icon name={menu ? 'x' : 'menu'} />
@@ -139,7 +129,7 @@ export function Shell({ businesses, isDemo, children }: { businesses: Business[]
       <button type="button" className="skip" onClick={() => document.getElementById('contenido')?.focus()}>
         Saltar al contenido
       </button>
-      <Header onHome={pathname === '/'} />
+      <Header onHome={pathname === '/'} forOwners={/^\/(negocios|precios)(\/|$)/.test(pathname)} />
       <main id="contenido" tabIndex={-1}>
         {children}
       </main>

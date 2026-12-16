@@ -65,6 +65,19 @@ Sin las variables de Supabase, la página de reserva avisa que las reservas no e
 Limitación conocida: las horas se muestran en la hora del dispositivo. Para alguien en Chile coincide con la del
 negocio; desde otra zona horaria la base rechaza horas fuera del horario (`PH003`).
 
+### Menú superior e inicio (pedido del 16-12-2026: M-1, M-5, M-9, M-10)
+
+- Menú sin sesión: logo (lleva al inicio), "Iniciar sesión" y una acción destacada. En celular, las mismas dos
+  acciones dentro del botón de menú. Ya no lleva buscador, comuna, "Mis horas", "Precios" ni "Reservar una hora".
+  "Precios" sigue en la página para negocios ("Ver precios") y en el pie de página.
+- "Iniciar sesión" lleva por ahora a `/pronto/cuenta/` ("llega pronto"); el PR de cuenta (M-2) la cambia por la pantalla real.
+- En `/negocios/` y `/precios/` la acción destacada es "Empieza gratis" (texto provisional) y lleva a `/pronto/negocios/`,
+  igual que el botón principal de esas páginas (M-9). En el resto es "Para negocios".
+- Inicio: la comuna se elige solo dentro de la búsqueda (se quitó la sección "Explora por comuna" y el botón de comuna
+  del menú). Sección "Cómo reservar" con 3 pasos (texto provisional). Rubros, "Lo más buscado" y la frase del inicio
+  muestran solo lo que tiene negocios publicados.
+- Se borró `HeaderSearch` (buscador del menú) y sus estilos `.header-search`: ya no se usan.
+
 ### Inicio: carrusel y secciones vacías (15-12-2026)
 
 - Las flechas del carrusel "Cerca de ti" solo aparecen si hay más tarjetas hacia ese lado. Si todas caben
